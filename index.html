@@ -1,3 +1,4 @@
+v0.0.2
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +53,6 @@
       transform: scale(0.95);
     }
 
-    /* NEOGEMS glowing brand title */
     .neon-title {
       letter-spacing: 0.06em;
       background: linear-gradient(90deg, #f472b6 0%, #ffffff 48%, #38bdf8 100%);
@@ -63,22 +63,6 @@
         drop-shadow(0 0 10px rgba(244, 114, 182, 0.55))
         drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
       animation: neonPulse 3.2s ease-in-out infinite alternate;
-    }
-
-    .friend-greeting {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 12px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #e0f2fe;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
     }
 
     @keyframes neonPulse {
@@ -94,7 +78,6 @@
       }
     }
 
-    /* Board shell & responsive 1:1 grid */
     #board-shell {
       position: relative;
       width: 100%;
@@ -182,15 +165,13 @@
       pointer-events: none;
     }
 
-    /* 6 Vibrant Crystal Types */
-    .gem-0 { background: linear-gradient(145deg, #fb7185, #be123c); } /* Ruby */
-    .gem-1 { background: linear-gradient(145deg, #38bdf8, #0369a1); } /* Sapphire */
-    .gem-2 { background: linear-gradient(145deg, #34d399, #047857); } /* Emerald */
-    .gem-3 { background: linear-gradient(145deg, #fbbf24, #b45309); } /* Topaz */
-    .gem-4 { background: linear-gradient(145deg, #c084fc, #7e22ce); } /* Amethyst */
-    .gem-5 { background: linear-gradient(145deg, #fb923c, #c2410c); } /* Amber */
+    .gem-0 { background: linear-gradient(145deg, #fb7185, #be123c); }
+    .gem-1 { background: linear-gradient(145deg, #38bdf8, #0369a1); }
+    .gem-2 { background: linear-gradient(145deg, #34d399, #047857); }
+    .gem-3 { background: linear-gradient(145deg, #fbbf24, #b45309); }
+    .gem-4 { background: linear-gradient(145deg, #c084fc, #7e22ce); }
+    .gem-5 { background: linear-gradient(145deg, #fb923c, #c2410c); }
 
-    /* Special: Line Blaster */
     .gem-inner.special-h,
     .gem-inner.special-v {
       box-shadow:
@@ -213,7 +194,6 @@
       text-shadow: 0 0 8px #000, 0 0 14px #38bdf8;
     }
 
-    /* Special: Super / Color Bomb (5 in a row or L/T shape) */
     .gem-inner.super-gem {
       background: conic-gradient(from 0deg, #f43f5e, #fbbf24, #34d399, #38bdf8, #c084fc, #f43f5e);
       border-radius: 50%;
@@ -239,7 +219,6 @@
       to { transform: rotate(0deg); }
     }
 
-    /* Particles, beams & floating text */
     .particle {
       position: absolute;
       width: 7px;
@@ -288,6 +267,18 @@
       background: rgba(148, 163, 184, 0.3);
       border-radius: 999px;
     }
+
+    /* 1. Матовый плотный фон брифинга для читаемости */
+    .briefing-matte {
+      background: rgba(2, 6, 23, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .briefing-panel {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center">
@@ -296,7 +287,6 @@
 
     <!-- ==================== START MENU ==================== -->
     <section id="screen-menu" class="flex flex-col items-center justify-between gap-5 py-3">
-      <!-- Top Bar with Language Switcher -->
       <div class="w-full flex items-center justify-between">
         <div id="menu-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass text-[11px] font-bold text-sky-300 tracking-wider uppercase">
           <span>✨</span> <span data-i18n="menuBadge">30 Levels • Match-3</span>
@@ -306,7 +296,6 @@
         </button>
       </div>
 
-      <!-- Brand Title (Always in English) -->
       <div class="text-center my-2">
         <h1 class="neon-title text-[2.85rem] sm:text-5xl font-black leading-[1.05] uppercase">
           NEOGEMS
@@ -316,7 +305,6 @@
         </p>
       </div>
 
-      <!-- Menu Stats -->
       <div class="grid grid-cols-2 gap-3 w-full">
         <div class="glass rounded-2xl p-4 text-center">
           <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1" data-i18n="highScore">High Score</div>
@@ -325,16 +313,15 @@
         <div class="glass rounded-2xl p-4 text-center">
           <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1" data-i18n="lives">Lives</div>
           <div id="menu-hearts" class="text-xl tracking-tight leading-8">❤️❤️❤️</div>
+          <div id="menu-life-timer" class="text-[10px] font-bold text-sky-300 mt-0.5"></div>
         </div>
       </div>
 
-      <!-- Progress Summary -->
       <div class="glass rounded-2xl px-4 py-3 w-full flex items-center justify-between text-sm">
         <span class="text-slate-300 font-semibold" data-i18n="starsEarned">Stars Earned</span>
         <span class="font-black text-amber-300"><span id="menu-stars">0</span> / 90 ⭐</span>
       </div>
 
-      <!-- Main Actions -->
       <div class="flex flex-col gap-3 w-full">
         <button id="btn-menu-play" class="btn-tap w-full py-4 rounded-2xl font-black text-lg bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-xl shadow-sky-500/20">
           Play Level 1
@@ -342,9 +329,13 @@
         <button id="btn-menu-levels" class="btn-tap glass w-full py-3.5 rounded-2xl font-extrabold text-base text-white hover:bg-slate-800/80" data-i18n="selectLevel30">
           Select Level (30)
         </button>
+        <button id="btn-menu-city" class="btn-tap glass w-full py-3.5 rounded-2xl font-extrabold text-base text-sky-300 hover:bg-slate-800/80 flex items-center justify-center gap-2">
+          <span>🏙️</span>
+          <span data-i18n="cyberCity">Cyber City</span>
+          <span class="text-xs font-black text-amber-300">(<span id="menu-city-pts">0</span>)</span>
+        </button>
       </div>
 
-      <!-- Settings Toggles -->
       <div class="flex items-center justify-center gap-3 w-full">
         <button id="btn-toggle-sound" class="btn-tap glass flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-200">
           <span id="icon-sound">🔊</span> <span data-i18n="sound">Sound</span>: <span id="label-sound">On</span>
@@ -371,14 +362,47 @@
         </button>
       </header>
 
-      <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 max-h-[66dvh] overflow-y-auto pr-1 pb-2">
-        <!-- Populated dynamically by JS -->
+      <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 max-h-[66dvh] overflow-y-auto pr-1 pb-2"></div>
+    </section>
+
+    <!-- ==================== CYBER CITY MENU ==================== -->
+    <section id="screen-city" class="hidden flex-col gap-4 py-1">
+      <header class="flex items-center justify-between gap-2">
+        <button id="btn-city-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold" aria-label="Back to Menu">
+          ←
+        </button>
+        <div class="text-center min-w-0">
+          <div class="text-[10px] font-black tracking-widest uppercase neon-title leading-none mb-1">NEOGEMS</div>
+          <h2 class="text-lg font-black text-white leading-none" data-i18n="cyberCity">Cyber City</h2>
+          <div class="text-xs font-bold text-amber-300 mt-1"><span data-i18n="cityPts">Points</span>: <span id="city-pts-val">0</span></div>
+        </div>
+        <button id="btn-lang-city" class="btn-tap glass h-10 px-2.5 rounded-xl flex items-center justify-center text-xs font-extrabold text-white" aria-label="Switch Language">
+          <span id="lang-label-city">EN</span>
+        </button>
+      </header>
+
+      <div class="glass rounded-3xl p-4 relative overflow-hidden min-h-[156px] flex flex-col justify-between border border-sky-400/25">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-300 z-10">
+          <span data-i18n="cityProgress">City Levels</span>
+          <span class="text-sky-300"><span id="city-built-count">0</span> / 25</span>
+        </div>
+
+        <div class="relative h-24 flex items-end justify-around px-2 pt-4">
+          <div id="city-holo" class="hidden absolute -top-1 text-xs font-black tracking-widest px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/60 text-pink-200 shadow-[0_0_16px_rgba(244,114,182,0.6)]">
+            NEOGEMS
+          </div>
+          <div id="city-plaza" class="w-11 h-9 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🏙️</div>
+          <div id="city-market" class="w-11 h-12 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🏪</div>
+          <div id="city-tower" class="w-11 h-16 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">📡</div>
+          <div id="city-drone" class="w-11 h-11 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🛸</div>
+        </div>
       </div>
+
+      <div id="city-upgrades-list" class="level-scroll flex flex-col gap-2.5 max-h-[48dvh] overflow-y-auto pr-1 pb-2"></div>
     </section>
 
     <!-- ==================== GAMEPLAY SCREEN ==================== -->
     <section id="screen-game" class="hidden flex-col gap-3">
-      <!-- Header -->
       <header class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-game-menu" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold shrink-0" aria-label="Menu">
@@ -389,6 +413,7 @@
             <div class="flex items-center gap-2">
               <span class="text-sm font-black text-white leading-none"><span data-i18n="level">Level</span> <span id="ui-level">1</span></span>
               <span id="ui-hearts" class="text-[11px] tracking-tight leading-none" aria-label="Lives">❤️❤️❤️</span>
+              <span id="ui-life-timer" class="text-[10px] font-bold text-sky-300 leading-none"></span>
             </div>
           </div>
         </div>
@@ -410,7 +435,6 @@
         </div>
       </header>
 
-      <!-- Objectives & Moves Panel -->
       <section class="glass rounded-2xl p-2.5 flex items-center gap-2.5">
         <div class="flex flex-col items-center justify-center bg-slate-900/90 border border-sky-400/30 rounded-xl px-3 py-1.5 min-w-[60px] shrink-0">
           <span class="text-[9px] uppercase tracking-wider text-sky-300 font-bold" data-i18n="moves">Moves</span>
@@ -419,8 +443,9 @@
 
         <div class="flex-1 flex flex-col gap-1.5 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <div id="ui-objectives" class="flex items-center flex-wrap gap-1.5">
-              <!-- Dynamic objective chips -->
+            <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300 shrink-0" data-i18n="goalLabel">Goal:</span>
+              <div id="ui-objectives" class="flex items-center flex-wrap gap-1.5"></div>
             </div>
             <span id="ui-combo" class="text-pink-400 text-xs font-extrabold opacity-0 transition-opacity shrink-0">×2</span>
           </div>
@@ -430,52 +455,46 @@
         </div>
       </section>
 
-      <!-- 8x8 Board -->
       <section id="board-shell" aria-label="Match-3 Board">
         <div id="board"></div>
         <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden rounded-[22px]"></div>
 
-        <!-- Level Briefing Modal (Shown on level entry, NOT on Retry) -->
-        <div id="modal-briefing" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-black tracking-wider uppercase mb-2">
-            <span data-i18n="level">Level</span> <span id="briefing-level-num">1</span>
+        <div id="modal-briefing" class="hidden absolute inset-0 z-40 rounded-[22px] briefing-matte flex flex-col items-center justify-center p-5 text-center">
+          <div class="briefing-panel w-full max-w-[300px] rounded-2xl p-5 flex flex-col items-center">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-black tracking-wider uppercase mb-2">
+              <span data-i18n="level">Level</span> <span id="briefing-level-num">1</span>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-1" data-i18n="briefingTitle">Level Objective</h2>
+            <p class="text-xs text-slate-200 mb-3 max-w-[260px]" id="briefing-moves-info"></p>
+            <div id="briefing-objectives" class="flex items-center justify-center flex-wrap gap-2 mb-5 max-w-[280px]"></div>
+            <button id="btn-briefing-start" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-base bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">
+              Start
+            </button>
           </div>
-          <h2 class="text-2xl font-black text-white mb-1" data-i18n="briefingTitle">Level Objective</h2>
-          <p class="text-xs text-slate-300 mb-3 max-w-[260px]" id="briefing-moves-info"></p>
-          <div id="briefing-objectives" class="flex items-center justify-center flex-wrap gap-2 mb-5 max-w-[280px]">
-            <!-- Dynamic briefing chips -->
-          </div>
-          <button id="btn-briefing-start" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-base bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">
-            Start
-          </button>
         </div>
 
-        <!-- Shuffle Toast -->
         <div id="shuffle-toast" class="hidden absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
           <div class="glass px-5 py-2.5 rounded-2xl font-black text-sky-300 text-sm tracking-wide shadow-2xl" data-i18n="shuffling">
             🔀 Shuffling board...
           </div>
         </div>
 
-        <!-- Out of Moves / Rewarded Ad Modal -->
-        <div id="modal-ad" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+        <div id="modal-ad" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
           <div class="text-4xl mb-2">⏳</div>
           <h2 class="text-2xl font-black text-white mb-1" data-i18n="outOfMovesTitle">Out of Moves!</h2>
+          <div id="ad-remaining-badge" class="text-[11px] font-bold text-sky-300 mb-2"></div>
           <p class="text-xs text-slate-300 mb-4 max-w-[260px]" id="ad-modal-desc">
             Watch a short video to get <b class="text-amber-300">+5 extra moves</b> and keep your life!
           </p>
-
           <button id="btn-watch-ad" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-amber-400 via-pink-500 to-sky-400 text-slate-950 shadow-lg shadow-amber-500/20 mb-2.5">
             🎬 Watch Ad (+5 Moves)
           </button>
-
           <button id="btn-ad-giveup" class="btn-tap glass w-full max-w-[240px] py-2.5 rounded-xl font-bold text-xs text-slate-300 hover:text-white" data-i18n="giveUp">
             Give Up (-1 ❤️)
           </button>
         </div>
 
-        <!-- Level Win / Lose Modal -->
-        <div id="modal-result" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+        <div id="modal-result" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
           <div id="result-icon" class="text-5xl mb-1.5">🎉</div>
           <h2 id="result-title" class="text-2xl font-black text-white mb-1">Level Clear!</h2>
           <div id="result-stars" class="text-2xl tracking-widest mb-2 hidden">⭐⭐⭐</div>
@@ -499,7 +518,6 @@
         </div>
       </section>
 
-      <!-- Bottom hint -->
       <footer class="flex items-center justify-between text-[11px] text-slate-400 px-1 gap-2">
         <span id="footer-hint-left">4-match: <b class="text-sky-300">↔/↕ Blast</b> • 5/L/T: <b class="text-pink-300">Super</b></span>
         <span data-i18n="tapBonus">Tap bonus to trigger</span>
@@ -510,10 +528,37 @@
 
   <script>
     (() => {
-      // ============================================================
-      // LOCALIZATION (EN / RU / UK) — Brand stays "NEOGEMS"
-      // ============================================================
       const LANG_ORDER = ['en', 'ru', 'uk'];
+      const MAX_LIVES = 3;
+      const LIFE_REGEN_MS = 5 * 60 * 1000;
+      const MAX_ADS_PER_LEVEL = 3;
+      const CITY_MAX_LEVEL = 5;
+
+      function formatMovesPhrase(lang, count) {
+        const n = Math.abs(Number(count) || 0);
+        if (lang === 'en') {
+          return `${n} ${n === 1 ? 'move' : 'moves'}`;
+        }
+        if (lang === 'uk') {
+          const mod100 = n % 100;
+          const mod10 = n % 10;
+          let word = 'ходів';
+          if (mod100 < 11 || mod100 > 14) {
+            if (mod10 === 1) word = 'хід';
+            else if (mod10 >= 2 && mod10 <= 4) word = 'ходи';
+          }
+          return `${n} ${word}`;
+        }
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        let word = 'ходов';
+        if (mod100 < 11 || mod100 > 14) {
+          if (mod10 === 1) word = 'ход';
+          else if (mod10 >= 2 && mod10 <= 4) word = 'хода';
+        }
+        return `${n} ${word}`;
+      }
+
       const I18N = {
         en: {
           code: 'EN',
@@ -525,6 +570,11 @@
           playLevel: (n) => `Play Level ${n}`,
           selectLevel30: 'Select Level (30)',
           selectLevel: 'Select Level',
+          cyberCity: 'Cyber City',
+          cityPts: 'Points',
+          cityProgress: 'City Levels',
+          maxLevel: 'MAX',
+          upgradeBtn: 'Upgrade',
           sound: 'Sound',
           haptics: 'Haptics',
           on: 'On',
@@ -533,12 +583,14 @@
           score: 'Score',
           bonus: 'Bonus',
           moves: 'Moves',
+          goalLabel: 'Goal:',
           briefingTitle: 'Level Objective',
-          briefingMoves: (m) => `Complete the goal in ${m} moves.`,
+          briefingMoves: (m) => `Complete the goal in ${formatMovesPhrase('en', m)}.`,
           briefingSpecials: (n) => `${n} specials`,
           briefingStart: 'Start',
           shuffling: '🔀 Shuffling board...',
           outOfMovesTitle: 'Out of Moves!',
+          adRemaining: (used, max) => `Ad uses this level: ${used}/${max}`,
           adModalDesc: 'Watch a short video to get <b class="text-amber-300">+5 extra moves</b> and keep your life!',
           watchAd: '🎬 Watch Ad (+5 Moves)',
           watchingAd: (s) => `⏳ Watching ad... (${s}s)`,
@@ -546,18 +598,19 @@
           extraMovesFloat: '+5 MOVES!',
           allClearedTitle: 'All 30 Levels Cleared!',
           levelClearTitle: (n) => `Level ${n} Clear!`,
-          movesBonusDesc: (m) => `Moves bonus (${m}×120) added to your score.`,
+          movesBonusDesc: (m, pts) => `Moves bonus (${m}×120). +${pts} city pts.`,
+          failCityPtsDesc: (l, pts) => `${l} ${l === 1 ? 'life' : 'lives'} left. +${pts} city pts.`,
           playLevel1: 'Play Level 1',
           nextLevelBtn: (n) => `Level ${n}`,
           outOfMovesLose: 'Out of Moves',
-          livesLeftDesc: (l) => `You have ${l} ${l === 1 ? 'life' : 'lives'} left. Try again!`,
           retryLevel: 'Retry Level',
           noLivesTitle: 'No Lives Left',
-          noLivesDesc: 'Refill your 3 lives to keep playing.',
+          noLivesDesc: 'Wait for regen or refill 3 lives to keep playing.',
           refillLives: 'Refill 3 ❤️',
           backToLevels: 'Back to Levels',
           footerHintLeft: '4-match: <b class="text-sky-300">↔/↕ Blast</b> • 5/L/T: <b class="text-pink-300">Super</b>',
-          tapBonus: 'Tap bonus to trigger'
+          tapBonus: 'Tap bonus to trigger',
+          lifeRegenIn: (mmss) => `+1 ❤️ in ${mmss}`
         },
         ru: {
           code: 'RU',
@@ -569,6 +622,11 @@
           playLevel: (n) => `Играть (Ур. ${n})`,
           selectLevel30: 'Выбор уровня (30)',
           selectLevel: 'Выбор уровня',
+          cyberCity: 'Кибер-город',
+          cityPts: 'Очки города',
+          cityProgress: 'Уровней города',
+          maxLevel: 'МАКС',
+          upgradeBtn: 'Улучшить',
           sound: 'Звук',
           haptics: 'Вибрация',
           on: 'Вкл',
@@ -577,12 +635,14 @@
           score: 'Очки',
           bonus: 'Бонус',
           moves: 'Ходы',
+          goalLabel: 'Цель:',
           briefingTitle: 'Задача уровня',
-          briefingMoves: (m) => `Выполните цель за ${m} ходов.`,
+          briefingMoves: (m) => `Выполните цель за ${formatMovesPhrase('ru', m)}.`,
           briefingSpecials: (n) => `${n} бонусов`,
           briefingStart: 'Вперёд',
           shuffling: '🔀 Перемешивание поля...',
           outOfMovesTitle: 'Ходы закончились!',
+          adRemaining: (used, max) => `Реклама за уровень: ${used}/${max}`,
           adModalDesc: 'Посмотрите короткое видео, чтобы получить <b class="text-amber-300">+5 ходов</b> и сохранить жизнь!',
           watchAd: '🎬 Смотреть рекламу (+5)',
           watchingAd: (s) => `⏳ Просмотр... (${s}с)`,
@@ -590,18 +650,19 @@
           extraMovesFloat: '+5 ХОДОВ!',
           allClearedTitle: 'Все 30 уровней пройдены!',
           levelClearTitle: (n) => `Уровень ${n} пройден!`,
-          movesBonusDesc: (m) => `Бонус за ходы (${m}×120) добавлен к очкам.`,
+          movesBonusDesc: (m, pts) => `Бонус за ходы (${m}×120). +${pts} очков города.`,
+          failCityPtsDesc: (l, pts) => `Осталось жизней: ${l}. +${pts} очков города.`,
           playLevel1: 'Играть с 1 уровня',
           nextLevelBtn: (n) => `Уровень ${n}`,
           outOfMovesLose: 'Ходы закончились',
-          livesLeftDesc: (l) => `Осталось жизней: ${l}. Попробуйте снова!`,
           retryLevel: 'Повторить уровень',
           noLivesTitle: 'Нет жизней',
-          noLivesDesc: 'Восстановите 3 жизни, чтобы продолжить.',
+          noLivesDesc: 'Дождитесь восстановления или пополните 3 жизни.',
           refillLives: 'Восстановить 3 ❤️',
           backToLevels: 'К списку уровней',
           footerHintLeft: '4 в ряд: <b class="text-sky-300">↔/↕ Луч</b> • 5/L/T: <b class="text-pink-300">Супер</b>',
-          tapBonus: 'Тап по бонусу — взрыв'
+          tapBonus: 'Тап по бонусу — взрыв',
+          lifeRegenIn: (mmss) => `+1 ❤️ через ${mmss}`
         },
         uk: {
           code: 'UK',
@@ -613,6 +674,11 @@
           playLevel: (n) => `Грати (Рів. ${n})`,
           selectLevel30: 'Вибір рівня (30)',
           selectLevel: 'Вибір рівня',
+          cyberCity: 'Кібер-місто',
+          cityPts: 'Очки міста',
+          cityProgress: 'Рівнів міста',
+          maxLevel: 'МАКС',
+          upgradeBtn: 'Покращити',
           sound: 'Звук',
           haptics: 'Вібрація',
           on: 'Увімк',
@@ -621,12 +687,14 @@
           score: 'Очки',
           bonus: 'Бонус',
           moves: 'Ходи',
+          goalLabel: 'Ціль:',
           briefingTitle: 'Завдання рівня',
-          briefingMoves: (m) => `Виконайте ціль за ${m} ходів.`,
+          briefingMoves: (m) => `Виконайте ціль за ${formatMovesPhrase('uk', m)}.`,
           briefingSpecials: (n) => `${n} бонусів`,
           briefingStart: 'Вперед',
           shuffling: '🔀 Перемішування поля...',
           outOfMovesTitle: 'Ходи закінчилися!',
+          adRemaining: (used, max) => `Реклама за рівень: ${used}/${max}`,
           adModalDesc: 'Перегляньте коротке відео, щоб отримати <b class="text-amber-300">+5 ходів</b> і зберегти життя!',
           watchAd: '🎬 Дивитись рекламу (+5)',
           watchingAd: (s) => `⏳ Перегляд... (${s}с)`,
@@ -634,86 +702,67 @@
           extraMovesFloat: '+5 ХОДІВ!',
           allClearedTitle: 'Усі 30 рівнів пройдено!',
           levelClearTitle: (n) => `Рівень ${n} пройдено!`,
-          movesBonusDesc: (m) => `Бонус за ходи (${m}×120) додано до очок.`,
+          movesBonusDesc: (m, pts) => `Бонус за ходи (${m}×120). +${pts} очок міста.`,
+          failCityPtsDesc: (l, pts) => `Залишилось життів: ${l}. +${pts} очок міста.`,
           playLevel1: 'Грати з 1 рівня',
           nextLevelBtn: (n) => `Рівень ${n}`,
           outOfMovesLose: 'Ходи закінчилися',
-          livesLeftDesc: (l) => `Залишилось життів: ${l}. Спробуйте ще!`,
           retryLevel: 'Повторити рівень',
           noLivesTitle: 'Немає життів',
-          noLivesDesc: 'Відновіть 3 життя, щоб продовжити.',
+          noLivesDesc: 'Зачекайте відновлення або поповніть 3 життя.',
           refillLives: 'Відновити 3 ❤️',
           backToLevels: 'До списку рівнів',
           footerHintLeft: '4 в ряд: <b class="text-sky-300">↔/↕ Промінь</b> • 5/L/T: <b class="text-pink-300">Супер</b>',
-          tapBonus: 'Тап по бонусу — вибух'
+          tapBonus: 'Тап по бонусу — вибух',
+          lifeRegenIn: (mmss) => `+1 ❤️ за ${mmss}`
         }
       };
 
-      // ============================================================
-      // CONSTANTS & CRYSTAL DEFINITIONS
-      // ============================================================
+      const CITY_UPGRADES = [
+        { id: 'plaza',    baseCost: 350,  step: 250, icon: '🏙️', elId: 'city-plaza',  name: { en: 'Neon Plaza',       ru: 'Неоновая площадь',  uk: 'Неонова площа' },    perk: { en: 'District base',    ru: 'База квартала',     uk: 'База кварталу' } },
+        { id: 'market',   baseCost: 600,  step: 400, icon: '🏪', elId: 'city-market', name: { en: 'Synth Market',     ru: 'Рынок синтеза',     uk: 'Ринок синтезу' },    perk: { en: 'Neon stalls',      ru: 'Голо-лавки',        uk: 'Голо-ятки' } },
+        { id: 'tower',    baseCost: 900,  step: 600, icon: '📡', elId: 'city-tower',  name: { en: 'Relay Tower',      ru: 'Релейная башня',    uk: 'Релейна вежа' },     perk: { en: '+blast pts/lvl',   ru: '+очки лучей/ур',    uk: '+очки променів/рів' } },
+        { id: 'drone',    baseCost: 1300, step: 850, icon: '🛸', elId: 'city-drone',  name: { en: 'Drone Port',       ru: 'Дрон-порт',         uk: 'Дрон-порт' },        perk: { en: 'Sky patrol',       ru: 'Патруль дронов',    uk: 'Патруль дронів' } },
+        { id: 'hologram', baseCost: 1800, step: 1100,icon: '✨', elId: 'city-holo',   name: { en: 'NEOGEMS Hologram', ru: 'Голограмма NEOGEMS',uk: 'Голограма NEOGEMS' },perk: { en: '+score %/lvl',     ru: '+% к очкам/ур',     uk: '+% до очок/рів' } }
+      ];
+
       const SIZE = 8;
       const GEM_TYPES = 6;
       const TOTAL_LEVELS = 30;
       const STORAGE_KEY = 'crystal_match_save_v1';
 
       const GEM_COLORS = ['#fb7185', '#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb923c'];
-
       const GEM_SVGS = [
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2L20 12L12 22L4 12Z"/></svg>`, // 0 Ruby
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2C12 2 5 9.5 5 14.5C5 18.6 8.1 22 12 22C15.9 22 19 18.6 19 14.5C19 9.5 12 2 12 2Z"/></svg>`, // 1 Sapphire
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M7 3H17L22 12L17 21H7L2 12Z"/></svg>`, // 2 Emerald
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 3L21 19H3L12 3Z"/></svg>`, // 3 Topaz
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg>`, // 4 Amethyst
-        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><circle cx="12" cy="12" r="8.5"/></svg>` // 5 Amber
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2L20 12L12 22L4 12Z"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2C12 2 5 9.5 5 14.5C5 18.6 8.1 22 12 22C15.9 22 19 18.6 19 14.5C19 9.5 12 2 12 2Z"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M7 3H17L22 12L17 21H7L2 12Z"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 3L21 19H3L12 3Z"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg>`,
+        `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><circle cx="12" cy="12" r="8.5"/></svg>`
       ];
-
       const SUPER_SVG = `<svg viewBox="0 0 24 24" fill="white"><path d="M12 1L15.1 8.4L23 9.2L17 14.5L18.8 22.3L12 18.2L5.2 22.3L7 14.5L1 9.2L8.9 8.4Z"/></svg>`;
 
-      // ============================================================
-      // 30 DISTINCT, BALANCED LEVELS
-      // ============================================================
       const LEVELS = [
-        { moves: 18, score: 1000 },
-        { moves: 18, colors: { 0: 15 } },
-        { moves: 19, colors: { 1: 18 } },
-        { moves: 20, score: 1800 },
-        { moves: 20, colors: { 2: 20, 3: 15 } },
-        { moves: 20, specials: 2 },
-        { moves: 21, colors: { 4: 24 } },
-        { moves: 20, colors: { 0: 18, 1: 18 } },
-        { moves: 22, score: 2800 },
-        { moves: 22, specials: 3 },
-        { moves: 22, colors: { 5: 25, 2: 20 } },
-        { moves: 21, score: 3400 },
-        { moves: 23, colors: { 3: 26, 4: 22 } },
-        { moves: 23, specials: 4 },
-        { moves: 24, score: 3800, colors: { 0: 20 } },
-        { moves: 22, colors: { 1: 28, 5: 24 } },
-        { moves: 23, specials: 4, colors: { 2: 18 } },
-        { moves: 22, score: 4500 },
-        { moves: 24, colors: { 4: 30, 0: 25 } },
-        { moves: 25, score: 4200, specials: 3 },
-        { moves: 24, colors: { 3: 28, 1: 28 }, specials: 2 },
-        { moves: 23, score: 5200, colors: { 5: 22 } },
-        { moves: 25, specials: 5, colors: { 0: 24 } },
-        { moves: 24, colors: { 2: 32, 4: 28 } },
-        { moves: 25, score: 5800, specials: 3 },
-        { moves: 25, colors: { 1: 32, 3: 30 }, specials: 3 },
-        { moves: 26, score: 6500, colors: { 4: 28 } },
-        { moves: 26, specials: 6, colors: { 5: 26 } },
-        { moves: 26, colors: { 0: 34, 2: 34 }, specials: 3 },
-        { moves: 28, score: 7500, colors: { 1: 25, 4: 25 }, specials: 4 }
+        { moves: 18, score: 1000 }, { moves: 18, colors: { 0: 15 } }, { moves: 19, colors: { 1: 18 } },
+        { moves: 20, score: 1800 }, { moves: 20, colors: { 2: 20, 3: 15 } }, { moves: 20, specials: 2 },
+        { moves: 21, colors: { 4: 24 } }, { moves: 20, colors: { 0: 18, 1: 18 } }, { moves: 22, score: 2800 },
+        { moves: 22, specials: 3 }, { moves: 22, colors: { 5: 25, 2: 20 } }, { moves: 21, score: 3400 },
+        { moves: 23, colors: { 3: 26, 4: 22 } }, { moves: 23, specials: 4 }, { moves: 24, score: 3800, colors: { 0: 20 } },
+        { moves: 22, colors: { 1: 28, 5: 24 } }, { moves: 23, specials: 4, colors: { 2: 18 } }, { moves: 22, score: 4500 },
+        { moves: 24, colors: { 4: 30, 0: 25 } }, { moves: 25, score: 4200, specials: 3 }, { moves: 24, colors: { 3: 28, 1: 28 }, specials: 2 },
+        { moves: 23, score: 5200, colors: { 5: 22 } }, { moves: 25, specials: 5, colors: { 0: 24 } }, { moves: 24, colors: { 2: 32, 4: 28 } },
+        { moves: 25, score: 5800, specials: 3 }, { moves: 25, colors: { 1: 32, 3: 30 }, specials: 3 }, { moves: 26, score: 6500, colors: { 4: 28 } },
+        { moves: 26, specials: 6, colors: { 5: 26 } }, { moves: 26, colors: { 0: 34, 2: 34 }, specials: 3 }, { moves: 28, score: 7500, colors: { 1: 25, 4: 25 }, specials: 4 }
       ];
 
-      // ============================================================
-      // SAVE STATE (localStorage)
-      // ============================================================
       let save = {
         unlocked: 1,
         stars: {},
         best: 0,
-        lives: 3,
+        points: 0,
+        city: {},
+        lives: MAX_LIVES,
+        nextLifeAt: null,
         muted: false,
         vibe: true,
         lang: 'en'
@@ -729,7 +778,9 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             save = { ...save, ...parsed };
-            if (typeof save.lives !== 'number') save.lives = 3;
+            if (typeof save.lives !== 'number') save.lives = MAX_LIVES;
+            if (typeof save.points !== 'number') save.points = 0;
+            if (!save.city || typeof save.city !== 'object') save.city = {};
             if (!save.stars || typeof save.stars !== 'object') save.stars = {};
             if (!save.unlocked || save.unlocked < 1) save.unlocked = 1;
             if (!I18N[save.lang]) save.lang = 'en';
@@ -747,9 +798,52 @@
         return Object.values(save.stars).reduce((acc, v) => acc + (Number(v) || 0), 0);
       }
 
-      // ============================================================
-      // PROCEDURAL WEB AUDIO & HAPTICS
-      // ============================================================
+      function getCityLevel(id) {
+        const val = save.city[id];
+        if (typeof val === 'boolean') return val ? 1 : 0;
+        return Math.max(0, Math.min(CITY_MAX_LEVEL, Number(val) || 0));
+      }
+
+      function getCityCost(up, lvl) {
+        return up.baseCost + lvl * up.step;
+      }
+
+      function syncLivesRegen(now = Date.now()) {
+        let changed = false;
+        if (save.lives >= MAX_LIVES) {
+          save.lives = MAX_LIVES;
+          if (save.nextLifeAt !== null) {
+            save.nextLifeAt = null;
+            changed = true;
+          }
+          return changed;
+        }
+        if (!save.nextLifeAt) {
+          save.nextLifeAt = now + LIFE_REGEN_MS;
+          changed = true;
+        }
+        while (save.lives < MAX_LIVES && now >= save.nextLifeAt) {
+          save.lives += 1;
+          changed = true;
+          if (save.lives < MAX_LIVES) {
+            save.nextLifeAt += LIFE_REGEN_MS;
+          } else {
+            save.nextLifeAt = null;
+          }
+        }
+        if (changed) persistSave();
+        return changed;
+      }
+
+      function formatRegenTimer() {
+        if (save.lives >= MAX_LIVES || !save.nextLifeAt) return '';
+        const remMs = Math.max(0, save.nextLifeAt - Date.now());
+        const totalSec = Math.ceil(remMs / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return t().lifeRegenIn(`${mins}:${String(secs).padStart(2, '0')}`);
+      }
+
       const AudioFX = {
         ctx: null,
         init() {
@@ -817,9 +911,6 @@
         try { navigator.vibrate(pattern); } catch (_) {}
       }
 
-      // ============================================================
-      // REWARDED AD HOOK (CAPACITOR / ADMOB READY)
-      // ============================================================
       function onRewardedAdRequested(btnEl, onRewardEarned) {
         let remaining = 3;
         btnEl.disabled = true;
@@ -838,9 +929,6 @@
         }, 1000);
       }
 
-      // ============================================================
-      // GAME STATE
-      // ============================================================
       let nextId = 1;
       let board = [];
       let selected = null;
@@ -853,20 +941,21 @@
       let combo = 0;
       let collectedColors = {};
       let specialsTriggered = 0;
-      let adUsedThisLevel = false;
+      let adsUsedThisLevel = 0;
 
-      // ============================================================
-      // DOM REFERENCES
-      // ============================================================
       const screenMenu = document.getElementById('screen-menu');
       const screenLevels = document.getElementById('screen-levels');
+      const screenCity = document.getElementById('screen-city');
       const screenGame = document.getElementById('screen-game');
 
       const menuBest = document.getElementById('menu-best');
       const menuHearts = document.getElementById('menu-hearts');
+      const menuLifeTimer = document.getElementById('menu-life-timer');
       const menuStars = document.getElementById('menu-stars');
+      const menuCityPts = document.getElementById('menu-city-pts');
       const btnMenuPlay = document.getElementById('btn-menu-play');
       const btnMenuLevels = document.getElementById('btn-menu-levels');
+      const btnMenuCity = document.getElementById('btn-menu-city');
       const btnToggleSound = document.getElementById('btn-toggle-sound');
       const iconSound = document.getElementById('icon-sound');
       const labelSound = document.getElementById('label-sound');
@@ -876,20 +965,28 @@
 
       const btnLangMenu = document.getElementById('btn-lang-menu');
       const btnLangLevels = document.getElementById('btn-lang-levels');
+      const btnLangCity = document.getElementById('btn-lang-city');
       const btnLangGame = document.getElementById('btn-lang-game');
       const langLabelMenu = document.getElementById('lang-label-menu');
       const langLabelLevels = document.getElementById('lang-label-levels');
+      const langLabelCity = document.getElementById('lang-label-city');
       const langLabelGame = document.getElementById('lang-label-game');
 
       const btnLevelsBack = document.getElementById('btn-levels-back');
       const levelsGrid = document.getElementById('levels-grid');
       const levelsStarsTotal = document.getElementById('levels-stars-total');
 
+      const btnCityBack = document.getElementById('btn-city-back');
+      const cityPtsVal = document.getElementById('city-pts-val');
+      const cityBuiltCount = document.getElementById('city-built-count');
+      const cityUpgradesList = document.getElementById('city-upgrades-list');
+
       const btnGameMenu = document.getElementById('btn-game-menu');
       const btnGameSound = document.getElementById('btn-game-sound');
       const btnGameRestart = document.getElementById('btn-game-restart');
       const uiLevel = document.getElementById('ui-level');
       const uiHearts = document.getElementById('ui-hearts');
+      const uiLifeTimer = document.getElementById('ui-life-timer');
       const uiScore = document.getElementById('ui-score');
       const uiMoves = document.getElementById('ui-moves');
       const uiObjectives = document.getElementById('ui-objectives');
@@ -908,6 +1005,7 @@
       const btnBriefingStart = document.getElementById('btn-briefing-start');
 
       const modalAd = document.getElementById('modal-ad');
+      const adRemainingBadge = document.getElementById('ad-remaining-badge');
       const adModalDesc = document.getElementById('ad-modal-desc');
       const btnWatchAd = document.getElementById('btn-watch-ad');
       const btnAdGiveUp = document.getElementById('btn-ad-giveup');
@@ -925,9 +1023,6 @@
 
       const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
-      // ============================================================
-      // APPLY LANGUAGE TO ENTIRE UI
-      // ============================================================
       function applyLanguage() {
         const dict = t();
         document.documentElement.lang = save.lang;
@@ -939,6 +1034,7 @@
 
         langLabelMenu.textContent = dict.code;
         langLabelLevels.textContent = dict.code;
+        langLabelCity.textContent = dict.code;
         langLabelGame.textContent = dict.code;
 
         adModalDesc.innerHTML = dict.adModalDesc;
@@ -949,6 +1045,7 @@
         updateSettingsUI();
         updateMenuUI();
         if (!screenLevels.classList.contains('hidden')) renderLevelsGrid();
+        if (!screenCity.classList.contains('hidden')) renderCityScreen();
         if (!screenGame.classList.contains('hidden')) {
           updateHUD();
           if (!modalBriefing.classList.contains('hidden')) renderBriefingModal();
@@ -963,12 +1060,10 @@
         AudioFX.swap();
       }
 
-      // ============================================================
-      // NAVIGATION & MENU UI
-      // ============================================================
       function showScreen(name) {
         screenMenu.classList.add('hidden');
         screenLevels.classList.add('hidden');
+        screenCity.classList.add('hidden');
         screenGame.classList.add('hidden');
 
         if (name === 'menu') {
@@ -977,13 +1072,22 @@
         } else if (name === 'levels') {
           renderLevelsGrid();
           screenLevels.classList.remove('hidden');
+        } else if (name === 'city') {
+          renderCityScreen();
+          screenCity.classList.remove('hidden');
         } else if (name === 'game') {
           screenGame.classList.remove('hidden');
         }
       }
 
       function renderHearts(el) {
-        el.textContent = '❤️'.repeat(Math.max(0, save.lives)) + '🖤'.repeat(Math.max(0, 3 - save.lives));
+        el.textContent = '❤️'.repeat(Math.max(0, save.lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - save.lives));
+      }
+
+      function updateLifeTimersUI() {
+        const txt = formatRegenTimer();
+        menuLifeTimer.textContent = txt;
+        uiLifeTimer.textContent = txt;
       }
 
       function updateSettingsUI() {
@@ -996,12 +1100,84 @@
       }
 
       function updateMenuUI() {
+        syncLivesRegen();
         menuBest.textContent = save.best;
         renderHearts(menuHearts);
+        updateLifeTimersUI();
         menuStars.textContent = getTotalStars();
+        menuCityPts.textContent = save.points;
         const nextLvl = Math.min(TOTAL_LEVELS, save.unlocked);
         btnMenuPlay.textContent = t().playLevel(nextLvl);
         updateSettingsUI();
+      }
+
+      function renderCityVisuals() {
+        let totalLevelsBuilt = 0;
+        for (const up of CITY_UPGRADES) {
+          const lvl = getCityLevel(up.id);
+          totalLevelsBuilt += lvl;
+          const el = document.getElementById(up.elId);
+          if (!el) continue;
+          if (up.id === 'holo') {
+            el.classList.toggle('hidden', lvl === 0);
+          } else {
+            el.classList.toggle('opacity-40', lvl === 0);
+            el.classList.toggle('border-sky-400/70', lvl > 0);
+            el.classList.toggle('shadow-[0_0_16px_rgba(56,189,248,0.35)]', lvl > 0);
+          }
+        }
+        cityBuiltCount.textContent = totalLevelsBuilt;
+      }
+
+      function renderCityScreen() {
+        const dict = t();
+        cityPtsVal.textContent = save.points;
+        renderCityVisuals();
+        cityUpgradesList.innerHTML = '';
+
+        for (const up of CITY_UPGRADES) {
+          const lvl = getCityLevel(up.id);
+          const isMax = lvl >= CITY_MAX_LEVEL;
+          const cost = getCityCost(up, lvl);
+          const canBuy = !isMax && save.points >= cost;
+          const title = up.name[save.lang] || up.name.en;
+          const perk = up.perk[save.lang] || up.perk.en;
+
+          const row = document.createElement('div');
+          row.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 border ${isMax ? 'border-emerald-400/40' : 'border-slate-700/60'}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900/90 flex items-center justify-center text-xl shrink-0">${up.icon}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-black text-white truncate">${title} <span class="text-sky-300 text-xs">Lv.${lvl}/${CITY_MAX_LEVEL}</span></div>
+                <div class="text-[11px] font-semibold text-slate-400 truncate">${perk}${isMax ? '' : ` • <span class="text-amber-300 font-bold">${cost}</span>`}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-tap px-3 py-2 rounded-xl text-xs font-black shrink-0 ${
+              isMax
+                ? 'bg-emerald-500/20 text-emerald-300 cursor-default'
+                : canBuy
+                  ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }" ${isMax || !canBuy ? 'disabled' : ''}>
+              ${isMax ? dict.maxLevel : dict.upgradeBtn}
+            </button>
+          `;
+
+          const btn = row.querySelector('button');
+          if (canBuy) {
+            btn.addEventListener('click', () => {
+              save.points -= cost;
+              save.city[up.id] = lvl + 1;
+              persistSave();
+              AudioFX.win();
+              vibrate([25, 30, 45]);
+              renderCityScreen();
+              updateMenuUI();
+            });
+          }
+          cityUpgradesList.appendChild(row);
+        }
       }
 
       function renderLevelsGrid() {
@@ -1042,9 +1218,6 @@
         }
       }
 
-      // ============================================================
-      // BRIEFING MODAL
-      // ============================================================
       function renderBriefingModal() {
         const dict = t();
         briefingLevelNum.textContent = currentLevel;
@@ -1053,38 +1226,20 @@
 
         const chips = [];
         if (levelDef.score) {
-          chips.push(`
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-amber-400/40 text-amber-300">
-              <span>★</span>
-              <span>${levelDef.score}</span>
-            </div>
-          `);
+          chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-amber-400/40 text-amber-300"><span>★</span><span>${levelDef.score}</span></div>`);
         }
         if (levelDef.colors) {
           for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
             const c = Number(colorIdx);
-            chips.push(`
-              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-slate-700/70 text-white">
-                <span class="w-4 h-4 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>
-                <span>${req}</span>
-              </div>
-            `);
+            chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700/70 text-white"><span class="w-4 h-4 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span><span>${req}</span></div>`);
           }
         }
         if (levelDef.specials) {
-          chips.push(`
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-sky-400/40 text-sky-300">
-              <span>⚡</span>
-              <span>${dict.briefingSpecials(levelDef.specials)}</span>
-            </div>
-          `);
+          chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-sky-400/40 text-sky-300"><span>⚡</span><span>${dict.briefingSpecials(levelDef.specials)}</span></div>`);
         }
         briefingObjectives.innerHTML = chips.join('');
       }
 
-      // ============================================================
-      // OBJECTIVES & HUD
-      // ============================================================
       function computeOverallProgress() {
         const parts = [];
         if (levelDef.score) parts.push(Math.min(1, score / levelDef.score));
@@ -1110,8 +1265,10 @@
       }
 
       function updateHUD() {
+        syncLivesRegen();
         uiLevel.textContent = currentLevel;
         renderHearts(uiHearts);
+        updateLifeTimersUI();
         uiScore.textContent = score;
         uiMoves.textContent = moves;
         uiMoves.className = `text-xl font-black leading-tight ${moves <= 3 ? 'text-rose-400 animate-pulse' : 'text-white'}`;
@@ -1119,35 +1276,20 @@
         const chips = [];
         if (levelDef.score) {
           const done = score >= levelDef.score;
-          chips.push(`
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-amber-300'}">
-              <span>${done ? '✓' : '★'}</span>
-              <span>${score}/${levelDef.score}</span>
-            </div>
-          `);
+          chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-amber-300'}"><span>${done ? '✓' : '★'}</span><span>${score}/${levelDef.score}</span></div>`);
         }
         if (levelDef.colors) {
           for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
             const c = Number(colorIdx);
             const cur = Math.min(req, collectedColors[c] || 0);
             const done = cur >= req;
-            chips.push(`
-              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-white'}">
-                <span class="w-3.5 h-3.5 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>
-                <span>${done ? '✓' : `${cur}/${req}`}</span>
-              </div>
-            `);
+            chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-white'}"><span class="w-3.5 h-3.5 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span><span>${done ? '✓' : `${cur}/${req}`}</span></div>`);
           }
         }
         if (levelDef.specials) {
           const cur = Math.min(levelDef.specials, specialsTriggered);
           const done = cur >= levelDef.specials;
-          chips.push(`
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-sky-300'}">
-              <span>⚡</span>
-              <span>${done ? '✓' : `${cur}/${levelDef.specials}`}</span>
-            </div>
-          `);
+          chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-sky-300'}"><span>⚡</span><span>${done ? '✓' : `${cur}/${levelDef.specials}`}</span></div>`);
         }
         uiObjectives.innerHTML = chips.join('');
         uiProgress.style.width = `${computeOverallProgress()}%`;
@@ -1165,19 +1307,12 @@
         }
       }
 
-      // ============================================================
-      // BOARD GENERATION & RENDERING
-      // ============================================================
       function buildGemInnerHTML(gem) {
         if (gem.special === 'super') {
           return `<div class="gem-inner super-gem">${SUPER_SVG}</div>`;
         }
         const spClass = gem.special === 'h' ? 'special-h' : gem.special === 'v' ? 'special-v' : '';
-        const badge = gem.special === 'h'
-          ? `<span class="special-badge">↔</span>`
-          : gem.special === 'v'
-            ? `<span class="special-badge">↕</span>`
-            : '';
+        const badge = gem.special === 'h' ? `<span class="special-badge">↔</span>` : gem.special === 'v' ? `<span class="special-badge">↕</span>` : '';
         return `<div class="gem-inner gem-${gem.color} ${spClass}">${GEM_SVGS[gem.color]}${badge}</div>`;
       }
 
@@ -1242,7 +1377,7 @@
         score = 0;
         collectedColors = {};
         specialsTriggered = 0;
-        adUsedThisLevel = false;
+        adsUsedThisLevel = 0;
 
         modalAd.classList.add('hidden');
         modalResult.classList.add('hidden');
@@ -1259,9 +1394,6 @@
         }
       }
 
-      // ============================================================
-      // FX HELPERS
-      // ============================================================
       function shakeBoard() {
         boardShell.classList.remove('shake');
         void boardShell.offsetWidth;
@@ -1323,9 +1455,6 @@
         setTimeout(() => el.remove(), 880);
       }
 
-      // ============================================================
-      // MATCHING, SPECIALS & DEADLOCK SHUFFLE
-      // ============================================================
       function findMatches() {
         const hRuns = [];
         const vRuns = [];
@@ -1336,9 +1465,7 @@
             const g = board[r][c];
             if (!g || g.special === 'super') { c++; continue; }
             let end = c + 1;
-            while (end < SIZE && board[r][end] && board[r][end].special !== 'super' && board[r][end].color === g.color) {
-              end++;
-            }
+            while (end < SIZE && board[r][end] && board[r][end].special !== 'super' && board[r][end].color === g.color) end++;
             if (end - c >= 3) {
               const cells = [];
               for (let k = c; k < end; k++) cells.push({ r, c: k });
@@ -1354,9 +1481,7 @@
             const g = board[r][c];
             if (!g || g.special === 'super') { r++; continue; }
             let end = r + 1;
-            while (end < SIZE && board[end][c] && board[end][c].special !== 'super' && board[end][c].color === g.color) {
-              end++;
-            }
+            while (end < SIZE && board[end][c] && board[end][c].special !== 'super' && board[end][c].color === g.color) end++;
             if (end - r >= 3) {
               const cells = [];
               for (let k = r; k < end; k++) cells.push({ r: k, c });
@@ -1451,7 +1576,6 @@
         if (g1.special === 'super' || g2.special === 'super') {
           moves -= 1;
           combo = 1;
-          specialsTriggered += 1;
           const targetColor = g1.special === 'super' ? g2.color : g1.color;
           const superPos = g1.special === 'super' ? { r: g1.r, c: g1.c } : { r: g2.r, c: g2.c };
           await triggerSuperCrystal(superPos.r, superPos.c, targetColor);
@@ -1511,7 +1635,6 @@
         clearSelection();
         moves -= 1;
         combo = 1;
-        specialsTriggered += 1;
         updateHUD();
 
         if (gem.special === 'super') {
@@ -1588,10 +1711,12 @@
         }
       }
 
+      /* 6. Строго по 1 очку за любой спец-кристалл (луч или супер-бомба) */
       async function clearCellSet(cellSet, protectedKeys = new Set()) {
         const queue = Array.from(cellSet);
         const processed = new Set();
         let clearedCount = 0;
+        let blastHits = 0;
         let sumR = 0, sumC = 0;
 
         while (queue.length > 0) {
@@ -1603,14 +1728,18 @@
           const gem = board[r][c];
           if (!gem) continue;
 
-          if (gem.special === 'h') {
+          if (gem.special === 'super') {
             specialsTriggered += 1;
+          } else if (gem.special === 'h') {
+            specialsTriggered += 1;
+            blastHits += 1;
             AudioFX.blaster();
             shakeBoard();
             spawnBeam(r, c, 'h');
             for (let cc = 0; cc < SIZE; cc++) queue.push(`${r},${cc}`);
           } else if (gem.special === 'v') {
             specialsTriggered += 1;
+            blastHits += 1;
             AudioFX.blaster();
             shakeBoard();
             spawnBeam(r, c, 'v');
@@ -1634,7 +1763,11 @@
         }
 
         if (clearedCount > 0) {
-          const gained = clearedCount * 35 * combo;
+          const holoLvl = getCityLevel('hologram');
+          const towerLvl = getCityLevel('tower');
+          const holoMult = 1 + holoLvl * 0.04;
+          const towerBonus = blastHits * towerLvl * 30;
+          const gained = Math.round(clearedCount * 35 * combo * holoMult) + towerBonus;
           score += gained;
           spawnFloatingScore(
             Math.round(sumR / clearedCount),
@@ -1690,9 +1823,6 @@
         updateHUD();
       }
 
-      // ============================================================
-      // END OF TURN, WIN/LOSE & OUT-OF-MOVES AD MODAL
-      // ============================================================
       function showResultModal({ win, stars = 0, bonus = 0, icon, title, desc, primaryText, onPrimary }) {
         resultIcon.textContent = icon;
         resultTitle.textContent = title;
@@ -1725,6 +1855,8 @@
             save.unlocked = currentLevel + 1;
           }
           if (score > save.best) save.best = score;
+          const cityGain = Math.round(score * 0.08);
+          save.points += cityGain;
           persistSave();
           updateHUD();
 
@@ -1735,7 +1867,7 @@
             bonus,
             icon: isFinal ? '🏆' : '🎉',
             title: isFinal ? dict.allClearedTitle : dict.levelClearTitle(currentLevel),
-            desc: dict.movesBonusDesc(moves),
+            desc: dict.movesBonusDesc(moves, cityGain),
             primaryText: isFinal ? dict.playLevel1 : dict.nextLevelBtn(currentLevel + 1),
             onPrimary: () => startLevel(isFinal ? 1 : currentLevel + 1, { skipBriefing: false })
           });
@@ -1743,7 +1875,8 @@
         }
 
         if (moves <= 0) {
-          if (!adUsedThisLevel) {
+          if (adsUsedThisLevel < MAX_ADS_PER_LEVEL) {
+            adRemainingBadge.textContent = dict.adRemaining(adsUsedThisLevel, MAX_ADS_PER_LEVEL);
             modalAd.classList.remove('hidden');
           } else {
             handleLevelFail();
@@ -1756,7 +1889,13 @@
         modalAd.classList.add('hidden');
         AudioFX.lose();
         vibrate([80, 40, 80]);
+        const hadFullLives = save.lives >= MAX_LIVES;
         save.lives = Math.max(0, save.lives - 1);
+        if (hadFullLives && save.lives < MAX_LIVES && !save.nextLifeAt) {
+          save.nextLifeAt = Date.now() + LIFE_REGEN_MS;
+        }
+        const partialPts = Math.round(score * 0.03);
+        save.points += partialPts;
         persistSave();
         updateHUD();
 
@@ -1765,7 +1904,7 @@
             win: false,
             icon: '💔',
             title: dict.outOfMovesLose,
-            desc: dict.livesLeftDesc(save.lives),
+            desc: dict.failCityPtsDesc(save.lives, partialPts),
             primaryText: dict.retryLevel,
             onPrimary: () => startLevel(currentLevel, { skipBriefing: true })
           });
@@ -1777,7 +1916,8 @@
             desc: dict.noLivesDesc,
             primaryText: dict.refillLives,
             onPrimary: () => {
-              save.lives = 3;
+              save.lives = MAX_LIVES;
+              save.nextLifeAt = null;
               persistSave();
               startLevel(currentLevel, { skipBriefing: false });
             }
@@ -1785,9 +1925,6 @@
         }
       }
 
-      // ============================================================
-      // INPUT: SWIPE & TAP WITH EDGE-SWIPE PROTECTION
-      // ============================================================
       let startX = 0, startY = 0;
       let startCell = null;
 
@@ -1842,11 +1979,9 @@
         startCell = null;
       });
 
-      // ============================================================
-      // EVENT LISTENERS
-      // ============================================================
       btnLangMenu.addEventListener('click', cycleLanguage);
       btnLangLevels.addEventListener('click', cycleLanguage);
+      btnLangCity.addEventListener('click', cycleLanguage);
       btnLangGame.addEventListener('click', cycleLanguage);
 
       btnBriefingStart.addEventListener('click', () => {
@@ -1860,7 +1995,9 @@
         startLevel(Math.min(TOTAL_LEVELS, save.unlocked));
       });
       btnMenuLevels.addEventListener('click', () => showScreen('levels'));
+      btnMenuCity.addEventListener('click', () => showScreen('city'));
       btnLevelsBack.addEventListener('click', () => showScreen('menu'));
+      btnCityBack.addEventListener('click', () => showScreen('menu'));
       btnGameMenu.addEventListener('click', () => showScreen('levels'));
       btnGameRestart.addEventListener('click', () => startLevel(currentLevel, { skipBriefing: true }));
       resultMenuBtn.addEventListener('click', () => showScreen('levels'));
@@ -1882,9 +2019,13 @@
       });
 
       btnWatchAd.addEventListener('click', () => {
+        if (adsUsedThisLevel >= MAX_ADS_PER_LEVEL) {
+          handleLevelFail();
+          return;
+        }
         btnAdGiveUp.disabled = true;
         onRewardedAdRequested(btnWatchAd, () => {
-          adUsedThisLevel = true;
+          adsUsedThisLevel += 1;
           moves += 5;
           btnAdGiveUp.disabled = false;
           modalAd.classList.add('hidden');
@@ -1896,8 +2037,17 @@
 
       btnAdGiveUp.addEventListener('click', () => handleLevelFail());
 
-      // Boot
+      setInterval(() => {
+        const changed = syncLivesRegen();
+        updateLifeTimersUI();
+        if (changed) {
+          if (!screenMenu.classList.contains('hidden')) updateMenuUI();
+          if (!screenGame.classList.contains('hidden')) updateHUD();
+        }
+      }, 1000);
+
       loadSave();
+      syncLivesRegen();
       applyLanguage();
       showScreen('menu');
     })();
