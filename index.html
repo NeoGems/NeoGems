@@ -827,4 +827,1080 @@
 
         const timer = setInterval(() => {
           remaining -= 1;
-          if
+          if (remaining > 0) {
+            btnEl.textContent = t().watchingAd(remaining);
+          } else {
+            clearInterval(timer);
+            btnEl.disabled = false;
+            btnEl.textContent = t().watchAd;
+            onRewardEarned();
+          }
+        }, 1000);
+      }
+
+      // ============================================================
+      // GAME STATE
+      // ============================================================
+      let nextId = 1;
+      let board = [];
+      let selected = null;
+      let busy = false;
+
+      let currentLevel = 1;
+      let levelDef = LEVELS[0];
+      let score = 0;
+      let moves = 18;
+      let combo = 0;
+      let collectedColors = {};
+      let specialsTriggered = 0;
+      let adUsedThisLevel = false;
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      const screenMenu = document.getElementById('screen-menu');
+      const screenLevels = document.getElementById('screen-levels');
+      const screenGame = document.getElementById('screen-game');
+
+      const menuBest = document.getElementById('menu-best');
+      const menuHearts = document.getElementById('menu-hearts');
+      const menuStars = document.getElementById('menu-stars');
+      const btnMenuPlay = document.getElementById('btn-menu-play');
+      const btnMenuLevels = document.getElementById('btn-menu-levels');
+      const btnToggleSound = document.getElementById('btn-toggle-sound');
+      const iconSound = document.getElementById('icon-sound');
+      const labelSound = document.getElementById('label-sound');
+      const btnToggleVibe = document.getElementById('btn-toggle-vibe');
+      const iconVibe = document.getElementById('icon-vibe');
+      const labelVibe = document.getElementById('label-vibe');
+
+      const btnLangMenu = document.getElementById('btn-lang-menu');
+      const btnLangLevels = document.getElementById('btn-lang-levels');
+      const btnLangGame = document.getElementById('btn-lang-game');
+      const langLabelMenu = document.getElementById('lang-label-menu');
+      const langLabelLevels = document.getElementById('lang-label-levels');
+      const langLabelGame = document.getElementById('lang-label-game');
+
+      const btnLevelsBack = document.getElementById('btn-levels-back');
+      const levelsGrid = document.getElementById('levels-grid');
+      const levelsStarsTotal = document.getElementById('levels-stars-total');
+
+      const btnGameMenu = document.getElementById('btn-game-menu');
+      const btnGameSound = document.getElementById('btn-game-sound');
+      const btnGameRestart = document.getElementById('btn-game-restart');
+      const uiLevel = document.getElementById('ui-level');
+      const uiHearts = document.getElementById('ui-hearts');
+      const uiScore = document.getElementById('ui-score');
+      const uiMoves = document.getElementById('ui-moves');
+      const uiObjectives = document.getElementById('ui-objectives');
+      const uiCombo = document.getElementById('ui-combo');
+      const uiProgress = document.getElementById('ui-progress');
+
+      const boardShell = document.getElementById('board-shell');
+      const boardEl = document.getElementById('board');
+      const fxLayer = document.getElementById('fx-layer');
+      const shuffleToast = document.getElementById('shuffle-toast');
+
+      const modalBriefing = document.getElementById('modal-briefing');
+      const briefingLevelNum = document.getElementById('briefing-level-num');
+      const briefingMovesInfo = document.getElementById('briefing-moves-info');
+      const briefingObjectives = document.getElementById('briefing-objectives');
+      const btnBriefingStart = document.getElementById('btn-briefing-start');
+
+      const modalAd = document.getElementById('modal-ad');
+      const adModalDesc = document.getElementById('ad-modal-desc');
+      const btnWatchAd = document.getElementById('btn-watch-ad');
+      const btnAdGiveUp = document.getElementById('btn-ad-giveup');
+
+      const modalResult = document.getElementById('modal-result');
+      const resultIcon = document.getElementById('result-icon');
+      const resultTitle = document.getElementById('result-title');
+      const resultStars = document.getElementById('result-stars');
+      const resultDesc = document.getElementById('result-desc');
+      const resultScore = document.getElementById('result-score');
+      const resultBonus = document.getElementById('result-bonus');
+      const resultPrimaryBtn = document.getElementById('result-primary-btn');
+      const resultMenuBtn = document.getElementById('result-menu-btn');
+      const footerHintLeft = document.getElementById('footer-hint-left');
+
+      const delay = (ms) => new Promise(res => setTimeout(res, ms));
+
+      // ============================================================
+      // APPLY LANGUAGE TO ENTIRE UI
+      // ============================================================
+      function applyLanguage() {
+        const dict = t();
+        document.documentElement.lang = save.lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (typeof dict[key] === 'string') el.textContent = dict[key];
+        });
+
+        langLabelMenu.textContent = dict.code;
+        langLabelLevels.textContent = dict.code;
+        langLabelGame.textContent = dict.code;
+
+        adModalDesc.innerHTML = dict.adModalDesc;
+        if (!btnWatchAd.disabled) btnWatchAd.textContent = dict.watchAd;
+        btnBriefingStart.textContent = dict.briefingStart;
+        footerHintLeft.innerHTML = dict.footerHintLeft;
+
+        updateSettingsUI();
+        updateMenuUI();
+        if (!screenLevels.classList.contains('hidden')) renderLevelsGrid();
+        if (!screenGame.classList.contains('hidden')) {
+          updateHUD();
+          if (!modalBriefing.classList.contains('hidden')) renderBriefingModal();
+        }
+      }
+
+      function cycleLanguage() {
+        const idx = LANG_ORDER.indexOf(save.lang);
+        save.lang = LANG_ORDER[(idx + 1) % LANG_ORDER.length];
+        persistSave();
+        applyLanguage();
+        AudioFX.swap();
+      }
+
+      // ============================================================
+      // NAVIGATION & MENU UI
+      // ============================================================
+      function showScreen(name) {
+        screenMenu.classList.add('hidden');
+        screenLevels.classList.add('hidden');
+        screenGame.classList.add('hidden');
+
+        if (name === 'menu') {
+          updateMenuUI();
+          screenMenu.classList.remove('hidden');
+        } else if (name === 'levels') {
+          renderLevelsGrid();
+          screenLevels.classList.remove('hidden');
+        } else if (name === 'game') {
+          screenGame.classList.remove('hidden');
+        }
+      }
+
+      function renderHearts(el) {
+        el.textContent = '❤️'.repeat(Math.max(0, save.lives)) + '🖤'.repeat(Math.max(0, 3 - save.lives));
+      }
+
+      function updateSettingsUI() {
+        const dict = t();
+        iconSound.textContent = save.muted ? '🔇' : '🔊';
+        labelSound.textContent = save.muted ? dict.off : dict.on;
+        btnGameSound.textContent = save.muted ? '🔇' : '🔊';
+        iconVibe.textContent = save.vibe ? '📳' : '📴';
+        labelVibe.textContent = save.vibe ? dict.on : dict.off;
+      }
+
+      function updateMenuUI() {
+        menuBest.textContent = save.best;
+        renderHearts(menuHearts);
+        menuStars.textContent = getTotalStars();
+        const nextLvl = Math.min(TOTAL_LEVELS, save.unlocked);
+        btnMenuPlay.textContent = t().playLevel(nextLvl);
+        updateSettingsUI();
+      }
+
+      function renderLevelsGrid() {
+        levelsStarsTotal.textContent = getTotalStars();
+        levelsGrid.innerHTML = '';
+
+        for (let i = 1; i <= TOTAL_LEVELS; i++) {
+          const unlocked = i <= save.unlocked;
+          const isCurrent = i === save.unlocked;
+          const earned = save.stars[i] || 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-tap rounded-2xl p-2 flex flex-col items-center justify-center aspect-square border text-center transition-colors ${
+            isCurrent
+              ? 'bg-gradient-to-br from-pink-500/30 via-amber-400/20 to-sky-400/30 border-sky-300 shadow-lg shadow-sky-500/20'
+              : unlocked
+                ? 'glass border-slate-600/40 hover:border-sky-400/60'
+                : 'bg-slate-900/50 border-slate-800/80 opacity-50 cursor-not-allowed'
+          }`;
+
+          if (unlocked) {
+            const starsStr = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+            btn.innerHTML = `
+              <span class="text-base font-black leading-none ${isCurrent ? 'text-white' : 'text-slate-100'}">${i}</span>
+              <span class="text-[9px] mt-1 tracking-tighter ${earned > 0 ? 'text-amber-300' : 'text-slate-500'}">${starsStr}</span>
+            `;
+            btn.addEventListener('click', () => {
+              AudioFX.init();
+              startLevel(i);
+            });
+          } else {
+            btn.disabled = true;
+            btn.innerHTML = `<span class="text-sm text-slate-500">🔒</span><span class="text-[9px] font-bold text-slate-600 mt-0.5">${i}</span>`;
+          }
+
+          levelsGrid.appendChild(btn);
+        }
+      }
+
+      // ============================================================
+      // BRIEFING MODAL
+      // ============================================================
+      function renderBriefingModal() {
+        const dict = t();
+        briefingLevelNum.textContent = currentLevel;
+        briefingMovesInfo.textContent = dict.briefingMoves(levelDef.moves);
+        btnBriefingStart.textContent = dict.briefingStart;
+
+        const chips = [];
+        if (levelDef.score) {
+          chips.push(`
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-amber-400/40 text-amber-300">
+              <span>★</span>
+              <span>${levelDef.score}</span>
+            </div>
+          `);
+        }
+        if (levelDef.colors) {
+          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
+            const c = Number(colorIdx);
+            chips.push(`
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-slate-700/70 text-white">
+                <span class="w-4 h-4 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>
+                <span>${req}</span>
+              </div>
+            `);
+          }
+        }
+        if (levelDef.specials) {
+          chips.push(`
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/90 border border-sky-400/40 text-sky-300">
+              <span>⚡</span>
+              <span>${dict.briefingSpecials(levelDef.specials)}</span>
+            </div>
+          `);
+        }
+        briefingObjectives.innerHTML = chips.join('');
+      }
+
+      // ============================================================
+      // OBJECTIVES & HUD
+      // ============================================================
+      function computeOverallProgress() {
+        const parts = [];
+        if (levelDef.score) parts.push(Math.min(1, score / levelDef.score));
+        if (levelDef.colors) {
+          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
+            parts.push(Math.min(1, (collectedColors[colorIdx] || 0) / req));
+          }
+        }
+        if (levelDef.specials) parts.push(Math.min(1, specialsTriggered / levelDef.specials));
+        if (parts.length === 0) return 0;
+        return Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100);
+      }
+
+      function areObjectivesMet() {
+        if (levelDef.score && score < levelDef.score) return false;
+        if (levelDef.colors) {
+          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
+            if ((collectedColors[colorIdx] || 0) < req) return false;
+          }
+        }
+        if (levelDef.specials && specialsTriggered < levelDef.specials) return false;
+        return true;
+      }
+
+      function updateHUD() {
+        uiLevel.textContent = currentLevel;
+        renderHearts(uiHearts);
+        uiScore.textContent = score;
+        uiMoves.textContent = moves;
+        uiMoves.className = `text-xl font-black leading-tight ${moves <= 3 ? 'text-rose-400 animate-pulse' : 'text-white'}`;
+
+        const chips = [];
+        if (levelDef.score) {
+          const done = score >= levelDef.score;
+          chips.push(`
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-amber-300'}">
+              <span>${done ? '✓' : '★'}</span>
+              <span>${score}/${levelDef.score}</span>
+            </div>
+          `);
+        }
+        if (levelDef.colors) {
+          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
+            const c = Number(colorIdx);
+            const cur = Math.min(req, collectedColors[c] || 0);
+            const done = cur >= req;
+            chips.push(`
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-white'}">
+                <span class="w-3.5 h-3.5 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>
+                <span>${done ? '✓' : `${cur}/${req}`}</span>
+              </div>
+            `);
+          }
+        }
+        if (levelDef.specials) {
+          const cur = Math.min(levelDef.specials, specialsTriggered);
+          const done = cur >= levelDef.specials;
+          chips.push(`
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-sky-300'}">
+              <span>⚡</span>
+              <span>${done ? '✓' : `${cur}/${levelDef.specials}`}</span>
+            </div>
+          `);
+        }
+        uiObjectives.innerHTML = chips.join('');
+        uiProgress.style.width = `${computeOverallProgress()}%`;
+
+        if (combo > 1) {
+          uiCombo.textContent = `×${combo}`;
+          uiCombo.style.opacity = '1';
+        } else {
+          uiCombo.style.opacity = '0';
+        }
+
+        if (score > save.best) {
+          save.best = score;
+          persistSave();
+        }
+      }
+
+      // ============================================================
+      // BOARD GENERATION & RENDERING
+      // ============================================================
+      function buildGemInnerHTML(gem) {
+        if (gem.special === 'super') {
+          return `<div class="gem-inner super-gem">${SUPER_SVG}</div>`;
+        }
+        const spClass = gem.special === 'h' ? 'special-h' : gem.special === 'v' ? 'special-v' : '';
+        const badge = gem.special === 'h'
+          ? `<span class="special-badge">↔</span>`
+          : gem.special === 'v'
+            ? `<span class="special-badge">↕</span>`
+            : '';
+        return `<div class="gem-inner gem-${gem.color} ${spClass}">${GEM_SVGS[gem.color]}${badge}</div>`;
+      }
+
+      function positionGemEl(el, r, c) {
+        el.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+      }
+
+      function createGemElement(gem) {
+        const el = document.createElement('div');
+        el.className = 'gem-tile';
+        el.dataset.id = gem.id;
+        el.innerHTML = buildGemInnerHTML(gem);
+        positionGemEl(el, gem.r, gem.c);
+        boardEl.appendChild(el);
+        gem.el = el;
+      }
+
+      function refreshGemElement(gem) {
+        if (!gem || !gem.el) return;
+        gem.el.innerHTML = buildGemInnerHTML(gem);
+      }
+
+      function makeGem(r, c, color, special = null, startRow = r) {
+        const gem = { id: nextId++, color, special, r: startRow, c, el: null };
+        createGemElement(gem);
+        gem.r = r;
+        requestAnimationFrame(() => positionGemEl(gem.el, r, c));
+        return gem;
+      }
+
+      function randomColor() {
+        return Math.floor(Math.random() * GEM_TYPES);
+      }
+
+      function initBoard() {
+        boardEl.innerHTML = '';
+        board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+        selected = null;
+        combo = 0;
+
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            let color;
+            do {
+              color = randomColor();
+            } while (
+              (c >= 2 && board[r][c - 1].color === color && board[r][c - 2].color === color) ||
+              (r >= 2 && board[r - 1][c].color === color && board[r - 2][c].color === color)
+            );
+            board[r][c] = makeGem(r, c, color, null, r - 2);
+          }
+        }
+        ensurePlayableMove();
+        updateHUD();
+      }
+
+      function startLevel(lvl, options = {}) {
+        const { skipBriefing = false } = options;
+        currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvl));
+        levelDef = LEVELS[currentLevel - 1];
+        moves = levelDef.moves;
+        score = 0;
+        collectedColors = {};
+        specialsTriggered = 0;
+        adUsedThisLevel = false;
+
+        modalAd.classList.add('hidden');
+        modalResult.classList.add('hidden');
+        showScreen('game');
+        initBoard();
+
+        if (skipBriefing) {
+          modalBriefing.classList.add('hidden');
+          busy = false;
+        } else {
+          busy = true;
+          renderBriefingModal();
+          modalBriefing.classList.remove('hidden');
+        }
+      }
+
+      // ============================================================
+      // FX HELPERS
+      // ============================================================
+      function shakeBoard() {
+        boardShell.classList.remove('shake');
+        void boardShell.offsetWidth;
+        boardShell.classList.add('shake');
+      }
+
+      function spawnParticles(r, c, colorHex, count = 7) {
+        const rect = boardEl.getBoundingClientRect();
+        const shellRect = boardShell.getBoundingClientRect();
+        const cx = (rect.left - shellRect.left) + (c + 0.5) * (rect.width / SIZE);
+        const cy = (rect.top - shellRect.top) + (r + 0.5) * (rect.height / SIZE);
+
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'particle';
+          p.style.left = `${cx}px`;
+          p.style.top = `${cy}px`;
+          p.style.background = colorHex;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const dist = 22 + Math.random() * 34;
+          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          fxLayer.appendChild(p);
+          setTimeout(() => p.remove(), 550);
+        }
+      }
+
+      function spawnBeam(r, c, dir) {
+        const rect = boardEl.getBoundingClientRect();
+        const shellRect = boardShell.getBoundingClientRect();
+        const beam = document.createElement('div');
+        beam.className = 'laser-beam';
+
+        if (dir === 'h') {
+          beam.style.left = `${rect.left - shellRect.left}px`;
+          beam.style.top = `${(rect.top - shellRect.top) + (r + 0.35) * (rect.height / SIZE)}px`;
+          beam.style.width = `${rect.width}px`;
+          beam.style.height = `${(rect.height / SIZE) * 0.3}px`;
+        } else {
+          beam.style.top = `${rect.top - shellRect.top}px`;
+          beam.style.left = `${(rect.left - shellRect.left) + (c + 0.35) * (rect.width / SIZE)}px`;
+          beam.style.height = `${rect.height}px`;
+          beam.style.width = `${(rect.width / SIZE) * 0.3}px`;
+        }
+        fxLayer.appendChild(beam);
+        setTimeout(() => beam.remove(), 360);
+      }
+
+      function spawnFloatingScore(r, c, text, color = '#fbbf24') {
+        const rect = boardEl.getBoundingClientRect();
+        const shellRect = boardShell.getBoundingClientRect();
+        const el = document.createElement('div');
+        el.className = 'float-score';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = `${(rect.left - shellRect.left) + (c + 0.5) * (rect.width / SIZE)}px`;
+        el.style.top = `${(rect.top - shellRect.top) + (r + 0.4) * (rect.height / SIZE)}px`;
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+
+      // ============================================================
+      // MATCHING, SPECIALS & DEADLOCK SHUFFLE
+      // ============================================================
+      function findMatches() {
+        const hRuns = [];
+        const vRuns = [];
+
+        for (let r = 0; r < SIZE; r++) {
+          let c = 0;
+          while (c < SIZE) {
+            const g = board[r][c];
+            if (!g || g.special === 'super') { c++; continue; }
+            let end = c + 1;
+            while (end < SIZE && board[r][end] && board[r][end].special !== 'super' && board[r][end].color === g.color) {
+              end++;
+            }
+            if (end - c >= 3) {
+              const cells = [];
+              for (let k = c; k < end; k++) cells.push({ r, c: k });
+              hRuns.push({ cells, dir: 'h', len: end - c, color: g.color });
+            }
+            c = end;
+          }
+        }
+
+        for (let c = 0; c < SIZE; c++) {
+          let r = 0;
+          while (r < SIZE) {
+            const g = board[r][c];
+            if (!g || g.special === 'super') { r++; continue; }
+            let end = r + 1;
+            while (end < SIZE && board[end][c] && board[end][c].special !== 'super' && board[end][c].color === g.color) {
+              end++;
+            }
+            if (end - r >= 3) {
+              const cells = [];
+              for (let k = r; k < end; k++) cells.push({ r: k, c });
+              vRuns.push({ cells, dir: 'v', len: end - r, color: g.color });
+            }
+            r = end;
+          }
+        }
+
+        return { hRuns, vRuns, all: [...hRuns, ...vRuns] };
+      }
+
+      function hasValidMove() {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (board[r][c]?.special) return true;
+          }
+        }
+        const swapColors = (r1, c1, r2, c2) => {
+          const tmp = board[r1][c1];
+          board[r1][c1] = board[r2][c2];
+          board[r2][c2] = tmp;
+          const ok = findMatches().all.length > 0;
+          board[r2][c2] = board[r1][c1];
+          board[r1][c1] = tmp;
+          return ok;
+        };
+
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (c + 1 < SIZE && swapColors(r, c, r, c + 1)) return true;
+            if (r + 1 < SIZE && swapColors(r, c, r + 1, c)) return true;
+          }
+        }
+        return false;
+      }
+
+      async function ensurePlayableMove() {
+        if (hasValidMove()) return;
+        shuffleToast.classList.remove('hidden');
+        await delay(550);
+
+        for (let attempt = 0; attempt < 10; attempt++) {
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              const g = board[r][c];
+              if (!g || g.special === 'super') continue;
+              g.color = randomColor();
+              refreshGemElement(g);
+            }
+          }
+          if (findMatches().all.length === 0 && hasValidMove()) break;
+        }
+        shuffleToast.classList.add('hidden');
+      }
+
+      function clearSelection() {
+        if (selected && board[selected.r] && board[selected.r][selected.c]?.el) {
+          board[selected.r][selected.c].el.classList.remove('selected');
+        }
+        selected = null;
+      }
+
+      function selectCell(r, c) {
+        clearSelection();
+        selected = { r, c };
+        board[r][c]?.el?.classList.add('selected');
+      }
+
+      async function trySwap(r1, c1, r2, c2) {
+        if (busy) return;
+        if (r2 < 0 || r2 >= SIZE || c2 < 0 || c2 >= SIZE) return;
+        if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+
+        busy = true;
+        clearSelection();
+        AudioFX.swap();
+        vibrate(12);
+
+        const g1 = board[r1][c1];
+        const g2 = board[r2][c2];
+        if (!g1 || !g2) { busy = false; return; }
+
+        board[r1][c1] = g2;
+        board[r2][c2] = g1;
+        g1.r = r2; g1.c = c2;
+        g2.r = r1; g2.c = c1;
+        positionGemEl(g1.el, r2, c2);
+        positionGemEl(g2.el, r1, c1);
+        await delay(200);
+
+        if (g1.special === 'super' || g2.special === 'super') {
+          moves -= 1;
+          combo = 1;
+          specialsTriggered += 1;
+          const targetColor = g1.special === 'super' ? g2.color : g1.color;
+          const superPos = g1.special === 'super' ? { r: g1.r, c: g1.c } : { r: g2.r, c: g2.c };
+          await triggerSuperCrystal(superPos.r, superPos.c, targetColor);
+          await collapseAndCascade();
+          await checkEndOfTurn();
+          busy = false;
+          return;
+        }
+
+        const matchData = findMatches();
+        if (matchData.all.length === 0) {
+          AudioFX.invalid();
+          vibrate([16, 20, 16]);
+          board[r1][c1] = g1;
+          board[r2][c2] = g2;
+          g1.r = r1; g1.c = c1;
+          g2.r = r2; g2.c = c2;
+          positionGemEl(g1.el, r1, c1);
+          positionGemEl(g2.el, r2, c2);
+          await delay(200);
+          busy = false;
+          return;
+        }
+
+        moves -= 1;
+        combo = 0;
+        const swapDir = r1 === r2 ? 'h' : 'v';
+        await resolveMatches(matchData, { r: r2, c: c2 }, swapDir);
+        await collapseAndCascade();
+        await checkEndOfTurn();
+        busy = false;
+      }
+
+      async function triggerSuperCrystal(sr, sc, targetColor) {
+        AudioFX.superBoom();
+        vibrate([40, 30, 60]);
+        shakeBoard();
+
+        const toClear = new Set([`${sr},${sc}`]);
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const g = board[r][c];
+            if (g && (g.color === targetColor || g.special === 'super')) {
+              toClear.add(`${r},${c}`);
+            }
+          }
+        }
+        await clearCellSet(toClear);
+      }
+
+      async function activateSpecialByTap(r, c) {
+        if (busy) return;
+        const gem = board[r][c];
+        if (!gem || !gem.special) return;
+
+        busy = true;
+        clearSelection();
+        moves -= 1;
+        combo = 1;
+        specialsTriggered += 1;
+        updateHUD();
+
+        if (gem.special === 'super') {
+          await triggerSuperCrystal(r, c, gem.color);
+        } else {
+          AudioFX.blaster();
+          vibrate([25, 20, 35]);
+          shakeBoard();
+          await clearCellSet(new Set([`${r},${c}`]));
+        }
+
+        await collapseAndCascade();
+        await checkEndOfTurn();
+        busy = false;
+      }
+
+      async function resolveMatches(matchData, preferredPos = null, preferredDir = 'h') {
+        combo += 1;
+        AudioFX.match(combo);
+        if (combo >= 3) vibrate(28);
+
+        const { hRuns, vRuns, all } = matchData;
+        const toClear = new Set();
+        const spawns = [];
+        const spawnKeys = new Set();
+
+        for (const hr of hRuns) {
+          for (const vr of vRuns) {
+            if (hr.color !== vr.color) continue;
+            const hit = hr.cells.find(hp => vr.cells.some(vp => vp.r === hp.r && vp.c === hp.c));
+            if (hit) {
+              const key = `${hit.r},${hit.c}`;
+              if (!spawnKeys.has(key)) {
+                spawnKeys.add(key);
+                spawns.push({ r: hit.r, c: hit.c, color: hr.color, special: 'super' });
+              }
+            }
+          }
+        }
+
+        for (const run of all) {
+          run.cells.forEach(pt => toClear.add(`${pt.r},${pt.c}`));
+          if (run.len >= 5) {
+            const anchor = run.cells[Math.floor(run.len / 2)];
+            const key = `${anchor.r},${anchor.c}`;
+            if (!spawnKeys.has(key)) {
+              spawnKeys.add(key);
+              spawns.push({ r: anchor.r, c: anchor.c, color: run.color, special: 'super' });
+            }
+          } else if (run.len === 4) {
+            const matchPreferred = preferredPos && run.cells.some(pt => pt.r === preferredPos.r && pt.c === preferredPos.c);
+            const anchor = matchPreferred ? preferredPos : run.cells[1];
+            const key = `${anchor.r},${anchor.c}`;
+            if (!spawnKeys.has(key)) {
+              spawnKeys.add(key);
+              spawns.push({ r: anchor.r, c: anchor.c, color: run.color, special: matchPreferred ? preferredDir : run.dir });
+            }
+          }
+        }
+
+        await clearCellSet(toClear, spawnKeys);
+
+        for (const s of spawns) {
+          const gem = board[s.r][s.c];
+          if (gem) {
+            gem.color = s.color;
+            gem.special = s.special;
+            refreshGemElement(gem);
+            spawnParticles(s.r, s.c, '#ffffff', 11);
+          } else {
+            board[s.r][s.c] = makeGem(s.r, s.c, s.color, s.special, s.r);
+          }
+          vibrate(35);
+        }
+      }
+
+      async function clearCellSet(cellSet, protectedKeys = new Set()) {
+        const queue = Array.from(cellSet);
+        const processed = new Set();
+        let clearedCount = 0;
+        let sumR = 0, sumC = 0;
+
+        while (queue.length > 0) {
+          const key = queue.shift();
+          if (processed.has(key)) continue;
+          processed.add(key);
+
+          const [r, c] = key.split(',').map(Number);
+          const gem = board[r][c];
+          if (!gem) continue;
+
+          if (gem.special === 'h') {
+            specialsTriggered += 1;
+            AudioFX.blaster();
+            shakeBoard();
+            spawnBeam(r, c, 'h');
+            for (let cc = 0; cc < SIZE; cc++) queue.push(`${r},${cc}`);
+          } else if (gem.special === 'v') {
+            specialsTriggered += 1;
+            AudioFX.blaster();
+            shakeBoard();
+            spawnBeam(r, c, 'v');
+            for (let rr = 0; rr < SIZE; rr++) queue.push(`${rr},${c}`);
+          }
+        }
+
+        for (const key of processed) {
+          if (protectedKeys.has(key)) continue;
+          const [r, c] = key.split(',').map(Number);
+          const gem = board[r][c];
+          if (!gem) continue;
+          clearedCount++;
+          sumR += r;
+          sumC += c;
+          if (gem.special !== 'super') {
+            collectedColors[gem.color] = (collectedColors[gem.color] || 0) + 1;
+          }
+          spawnParticles(r, c, gem.special === 'super' ? '#ffffff' : GEM_COLORS[gem.color], 6);
+          gem.el.classList.add('clearing');
+        }
+
+        if (clearedCount > 0) {
+          const gained = clearedCount * 35 * combo;
+          score += gained;
+          spawnFloatingScore(
+            Math.round(sumR / clearedCount),
+            Math.round(sumC / clearedCount),
+            combo > 1 ? `+${gained} ×${combo}` : `+${gained}`,
+            combo > 1 ? '#f472b6' : '#fbbf24'
+          );
+          updateHUD();
+        }
+
+        await delay(210);
+
+        for (const key of processed) {
+          if (protectedKeys.has(key)) continue;
+          const [r, c] = key.split(',').map(Number);
+          const gem = board[r][c];
+          if (gem && gem.el) gem.el.remove();
+          board[r][c] = null;
+        }
+      }
+
+      async function collapseAndCascade() {
+        while (true) {
+          for (let c = 0; c < SIZE; c++) {
+            let writeR = SIZE - 1;
+            for (let r = SIZE - 1; r >= 0; r--) {
+              if (board[r][c]) {
+                if (r !== writeR) {
+                  const gem = board[r][c];
+                  board[writeR][c] = gem;
+                  board[r][c] = null;
+                  gem.r = writeR;
+                  positionGemEl(gem.el, writeR, c);
+                }
+                writeR--;
+              }
+            }
+            let spawnOffset = 1;
+            for (let r = writeR; r >= 0; r--) {
+              board[r][c] = makeGem(r, c, randomColor(), null, -spawnOffset);
+              spawnOffset++;
+            }
+          }
+
+          await delay(240);
+
+          const nextMatches = findMatches();
+          if (nextMatches.all.length === 0) break;
+          await resolveMatches(nextMatches);
+        }
+        combo = 0;
+        await ensurePlayableMove();
+        updateHUD();
+      }
+
+      // ============================================================
+      // END OF TURN, WIN/LOSE & OUT-OF-MOVES AD MODAL
+      // ============================================================
+      function showResultModal({ win, stars = 0, bonus = 0, icon, title, desc, primaryText, onPrimary }) {
+        resultIcon.textContent = icon;
+        resultTitle.textContent = title;
+        resultDesc.textContent = desc;
+        resultScore.textContent = score;
+        resultBonus.textContent = win ? `+${bonus}` : `${save.lives} ❤️`;
+        if (win) {
+          resultStars.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+          resultStars.classList.remove('hidden');
+        } else {
+          resultStars.classList.add('hidden');
+        }
+        resultPrimaryBtn.textContent = primaryText;
+        resultPrimaryBtn.onclick = onPrimary;
+        modalResult.classList.remove('hidden');
+      }
+
+      async function checkEndOfTurn() {
+        const dict = t();
+        if (areObjectivesMet()) {
+          AudioFX.win();
+          vibrate([30, 40, 60]);
+          const bonus = moves * 120;
+          score += bonus;
+
+          const ratio = moves / levelDef.moves;
+          const stars = ratio >= 0.3 ? 3 : ratio >= 0.14 ? 2 : 1;
+          save.stars[currentLevel] = Math.max(save.stars[currentLevel] || 0, stars);
+          if (currentLevel >= save.unlocked && currentLevel < TOTAL_LEVELS) {
+            save.unlocked = currentLevel + 1;
+          }
+          if (score > save.best) save.best = score;
+          persistSave();
+          updateHUD();
+
+          const isFinal = currentLevel === TOTAL_LEVELS;
+          showResultModal({
+            win: true,
+            stars,
+            bonus,
+            icon: isFinal ? '🏆' : '🎉',
+            title: isFinal ? dict.allClearedTitle : dict.levelClearTitle(currentLevel),
+            desc: dict.movesBonusDesc(moves),
+            primaryText: isFinal ? dict.playLevel1 : dict.nextLevelBtn(currentLevel + 1),
+            onPrimary: () => startLevel(isFinal ? 1 : currentLevel + 1, { skipBriefing: false })
+          });
+          return;
+        }
+
+        if (moves <= 0) {
+          if (!adUsedThisLevel) {
+            modalAd.classList.remove('hidden');
+          } else {
+            handleLevelFail();
+          }
+        }
+      }
+
+      function handleLevelFail() {
+        const dict = t();
+        modalAd.classList.add('hidden');
+        AudioFX.lose();
+        vibrate([80, 40, 80]);
+        save.lives = Math.max(0, save.lives - 1);
+        persistSave();
+        updateHUD();
+
+        if (save.lives > 0) {
+          showResultModal({
+            win: false,
+            icon: '💔',
+            title: dict.outOfMovesLose,
+            desc: dict.livesLeftDesc(save.lives),
+            primaryText: dict.retryLevel,
+            onPrimary: () => startLevel(currentLevel, { skipBriefing: true })
+          });
+        } else {
+          showResultModal({
+            win: false,
+            icon: '💫',
+            title: dict.noLivesTitle,
+            desc: dict.noLivesDesc,
+            primaryText: dict.refillLives,
+            onPrimary: () => {
+              save.lives = 3;
+              persistSave();
+              startLevel(currentLevel, { skipBriefing: false });
+            }
+          });
+        }
+      }
+
+      // ============================================================
+      // INPUT: SWIPE & TAP WITH EDGE-SWIPE PROTECTION
+      // ============================================================
+      let startX = 0, startY = 0;
+      let startCell = null;
+
+      function getCellFromEvent(e) {
+        const rect = boardEl.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+        const c = Math.floor(((pt.clientX - rect.left) / rect.width) * SIZE);
+        const r = Math.floor(((pt.clientY - rect.top) / rect.height) * SIZE);
+        if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return null;
+        return { r, c, x: pt.clientX, y: pt.clientY };
+      }
+
+      boardEl.addEventListener('pointerdown', (e) => {
+        if (busy) return;
+        if (e.clientX < 12 || e.clientX > window.innerWidth - 12) return;
+        AudioFX.init();
+        const cell = getCellFromEvent(e);
+        if (!cell) return;
+        startCell = { r: cell.r, c: cell.c };
+        startX = cell.x;
+        startY = cell.y;
+      });
+
+      boardEl.addEventListener('pointerup', (e) => {
+        if (busy || !startCell) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist >= 18) {
+          let tr = startCell.r;
+          let tc = startCell.c;
+          if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+          else tr += dy > 0 ? 1 : -1;
+          trySwap(startCell.r, startCell.c, tr, tc);
+        } else {
+          const tappedGem = board[startCell.r][startCell.c];
+          if (tappedGem && tappedGem.special && !selected) {
+            activateSpecialByTap(startCell.r, startCell.c);
+          } else if (!selected) {
+            selectCell(startCell.r, startCell.c);
+          } else if (selected.r === startCell.r && selected.c === startCell.c) {
+            clearSelection();
+          } else if (Math.abs(selected.r - startCell.r) + Math.abs(selected.c - startCell.c) === 1) {
+            trySwap(selected.r, selected.c, startCell.r, startCell.c);
+          } else if (tappedGem && tappedGem.special) {
+            activateSpecialByTap(startCell.r, startCell.c);
+          } else {
+            selectCell(startCell.r, startCell.c);
+          }
+        }
+        startCell = null;
+      });
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      btnLangMenu.addEventListener('click', cycleLanguage);
+      btnLangLevels.addEventListener('click', cycleLanguage);
+      btnLangGame.addEventListener('click', cycleLanguage);
+
+      btnBriefingStart.addEventListener('click', () => {
+        AudioFX.init();
+        modalBriefing.classList.add('hidden');
+        busy = false;
+      });
+
+      btnMenuPlay.addEventListener('click', () => {
+        AudioFX.init();
+        startLevel(Math.min(TOTAL_LEVELS, save.unlocked));
+      });
+      btnMenuLevels.addEventListener('click', () => showScreen('levels'));
+      btnLevelsBack.addEventListener('click', () => showScreen('menu'));
+      btnGameMenu.addEventListener('click', () => showScreen('levels'));
+      btnGameRestart.addEventListener('click', () => startLevel(currentLevel, { skipBriefing: true }));
+      resultMenuBtn.addEventListener('click', () => showScreen('levels'));
+
+      function toggleSound() {
+        save.muted = !save.muted;
+        persistSave();
+        updateSettingsUI();
+        if (!save.muted) AudioFX.swap();
+      }
+      btnToggleSound.addEventListener('click', toggleSound);
+      btnGameSound.addEventListener('click', toggleSound);
+
+      btnToggleVibe.addEventListener('click', () => {
+        save.vibe = !save.vibe;
+        persistSave();
+        updateSettingsUI();
+        if (save.vibe) vibrate(20);
+      });
+
+      btnWatchAd.addEventListener('click', () => {
+        btnAdGiveUp.disabled = true;
+        onRewardedAdRequested(btnWatchAd, () => {
+          adUsedThisLevel = true;
+          moves += 5;
+          btnAdGiveUp.disabled = false;
+          modalAd.classList.add('hidden');
+          updateHUD();
+          spawnFloatingScore(3, 3, t().extraMovesFloat, '#34d399');
+          AudioFX.win();
+        });
+      });
+
+      btnAdGiveUp.addEventListener('click', () => handleLevelFail());
+
+      // Boot
+      loadSave();
+      applyLanguage();
+      showScreen('menu');
+    })();
+  </script>
+</body>
+</html>
