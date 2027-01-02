@@ -9,437 +9,276 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --sal: env(safe-area-inset-left, 0px);
-      --sar: env(safe-area-inset-right, 0px);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
-      margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(236, 72, 153, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08), transparent 60%),
-        linear-gradient(180deg, #070b14 0%, #0f172a 100%);
-      color: #f8fafc;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(236,72,153,.16), transparent 40%), radial-gradient(circle at 85% 90%, rgba(56,189,248,.16), transparent 42%), radial-gradient(circle at 50% 50%, rgba(168,85,247,.08), transparent 60%), linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+      color: #f8fafc; min-height: 100dvh; overflow-x: hidden;
       padding: calc(12px + var(--sat)) calc(12px + var(--sar)) calc(16px + var(--sab)) calc(12px + var(--sal));
       overscroll-behavior-y: contain;
     }
-
-    .glass {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: radial-gradient(circle at 50% 35%, rgba(236,72,153,.22), transparent 55%), linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+      transition: opacity .45s ease, visibility .45s ease;
     }
-
-    .btn-tap {
-      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    #splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-gif {
+      width: min(84vw, 340px); aspect-ratio: 1 / 1; object-fit: cover; border-radius: 28px;
+      border: 1.5px solid rgba(56,189,248,.55);
+      box-shadow: 0 0 32px rgba(56,189,248,.35), 0 0 54px rgba(236,72,153,.25);
     }
-    .btn-tap:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-
-    .neon-title {
-      letter-spacing: 0.06em;
-      background: linear-gradient(90deg, #f472b6 0%, #ffffff 48%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter:
-        drop-shadow(0 0 10px rgba(244, 114, 182, 0.55))
-        drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
-      animation: neonPulse 3.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes neonPulse {
-      from {
-        filter:
-          drop-shadow(0 0 8px rgba(244, 114, 182, 0.45))
-          drop-shadow(0 0 18px rgba(56, 189, 248, 0.38));
-      }
-      to {
-        filter:
-          drop-shadow(0 0 14px rgba(244, 114, 182, 0.8))
-          drop-shadow(0 0 28px rgba(56, 189, 248, 0.7));
-      }
-    }
-
-    #board-shell {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      touch-action: none;
-      border-radius: 22px;
-      padding: 8px;
-      background: linear-gradient(145deg, #0d1424, #141f36);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow:
-        inset 0 2px 14px rgba(0, 0, 0, 0.65),
-        0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-
-    #board-shell.shake {
-      animation: boardShake 0.32s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    @keyframes boardShake {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-5px, 3px); }
-      40% { transform: translate(5px, -3px); }
-      60% { transform: translate(-4px, -2px); }
-      80% { transform: translate(4px, 2px); }
-    }
-
-    #board {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      border-radius: 15px;
-      background:
-        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        #0b1220;
-      background-size: 12.5% 12.5%;
-    }
-
-    .gem-tile {
-      position: absolute;
-      width: 12.5%;
-      height: 12.5%;
-      padding: 3.5px;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-      will-change: transform, opacity;
-      z-index: 2;
-      cursor: pointer;
-    }
-
+    .glass { background: rgba(15,23,42,.78); border: 1px solid rgba(148,163,184,.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .btn-tap { transition: transform .1s ease, filter .15s ease, opacity .15s ease; }
+    .btn-tap:active:not(:disabled) { transform: scale(.95); }
+    .neon-title { letter-spacing: .06em; background: linear-gradient(90deg,#f472b6 0%,#fff 48%,#38bdf8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(244,114,182,.55)) drop-shadow(0 0 22px rgba(56,189,248,.45)); animation: neonPulse 3.2s ease-in-out infinite alternate; }
+    @keyframes neonPulse { from { filter: drop-shadow(0 0 8px rgba(244,114,182,.45)) drop-shadow(0 0 18px rgba(56,189,248,.38)); } to { filter: drop-shadow(0 0 14px rgba(244,114,182,.8)) drop-shadow(0 0 28px rgba(56,189,248,.7)); } }
+    #board-shell { position: relative; width: 100%; aspect-ratio: 1/1; touch-action: none; border-radius: 22px; padding: 8px; background: linear-gradient(145deg,#0d1424,#141f36); border: 1px solid rgba(56,189,248,.25); box-shadow: inset 0 2px 14px rgba(0,0,0,.65), 0 20px 45px rgba(0,0,0,.5); }
+    #board-shell.shake { animation: boardShake .32s cubic-bezier(.36,.07,.19,.97) both; }
+    #board-shell.dynamite-armed { border-color: rgba(251,191,36,.9); box-shadow: 0 0 24px rgba(251,191,36,.45), inset 0 2px 14px rgba(0,0,0,.65); }
+    @keyframes boardShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 40%{transform:translate(5px,-3px)} 60%{transform:translate(-4px,-2px)} 80%{transform:translate(4px,2px)} }
+    #board { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 15px; background: linear-gradient(rgba(148,163,184,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.05) 1px, transparent 1px), #0b1220; background-size: 12.5% 12.5%; }
+    .obstacle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+    .block-cell { position: absolute; width: 12.5%; height: 12.5%; padding: 3px; z-index: 15; pointer-events: auto; }
+    .block-inner { width: 100%; height: 100%; border-radius: 10px; background: repeating-linear-gradient(-45deg,#1e293b,#1e293b 6px,#334155 6px,#334155 12px); border: 1.5px solid rgba(148,163,184,.55); box-shadow: inset 0 2px 6px rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .chain-cell { position: absolute; width: 12.5%; height: 12.5%; padding: 2px; z-index: 8; pointer-events: none; }
+    .chain-inner { width: 100%; height: 100%; border-radius: 11px; border: 2.5px dashed rgba(226,232,240,.85); background: rgba(148,163,184,.14); box-shadow: inset 0 0 8px rgba(255,255,255,.25); display: flex; align-items: flex-start; justify-content: flex-end; padding: 2px 4px; }
+    .chain-badge { font-size: 9px; font-weight: 900; line-height: 1; padding: 1px 3px; border-radius: 5px; background: rgba(2,6,23,.85); color: #fde68a; border: 1px solid rgba(251,191,36,.6); }
+    .gem-tile { position: absolute; width: 12.5%; height: 12.5%; padding: 3.5px; transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .18s ease; will-change: transform, opacity; z-index: 2; cursor: pointer; }
     .gem-tile.selected { z-index: 10; }
-    .gem-tile.selected .gem-inner {
-      transform: scale(1.1);
-      box-shadow: 0 0 0 2.5px #ffffff, 0 0 20px rgba(255, 255, 255, 0.7);
-    }
-
-    .gem-tile.clearing {
-      z-index: 12;
-      opacity: 0;
-    }
-    .gem-tile.clearing .gem-inner {
-      transform: scale(0.15) rotate(25deg);
-      filter: brightness(1.8);
-    }
-
-    .gem-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      transition: transform 0.18s cubic-bezier(0.2, 1.35, 0.4, 1), filter 0.18s ease, box-shadow 0.18s ease;
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.35),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.38),
-        0 4px 10px rgba(0, 0, 0, 0.4);
-    }
-
-    .gem-inner svg {
-      width: 68%;
-      height: 68%;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-      pointer-events: none;
-    }
-
-    .gem-0 { background: linear-gradient(145deg, #fb7185, #be123c); }
-    .gem-1 { background: linear-gradient(145deg, #38bdf8, #0369a1); }
-    .gem-2 { background: linear-gradient(145deg, #34d399, #047857); }
-    .gem-3 { background: linear-gradient(145deg, #fbbf24, #b45309); }
-    .gem-4 { background: linear-gradient(145deg, #c084fc, #7e22ce); }
-    .gem-5 { background: linear-gradient(145deg, #fb923c, #c2410c); }
-
-    .gem-inner.special-h,
-    .gem-inner.special-v {
-      box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.9),
-        0 0 18px rgba(56, 189, 248, 0.85),
-        inset 0 0 10px rgba(255, 255, 255, 0.55);
-      animation: pulseSpecial 1.1s infinite ease-in-out;
-    }
-
-    .special-badge {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 13px;
-      text-shadow: 0 0 8px #000, 0 0 14px #38bdf8;
-    }
-
-    .gem-inner.super-gem {
-      background: conic-gradient(from 0deg, #f43f5e, #fbbf24, #34d399, #38bdf8, #c084fc, #f43f5e);
-      border-radius: 50%;
-      box-shadow: 0 0 22px rgba(255, 255, 255, 0.9), 0 0 32px rgba(192, 132, 252, 0.75);
-      animation: spinSlow 3.5s linear infinite;
-    }
-    .gem-inner.super-gem svg {
-      width: 60%;
-      height: 60%;
-      animation: spinReverse 3.5s linear infinite;
-    }
-
-    @keyframes pulseSpecial {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.3); }
-    }
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes spinReverse {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-
-    .particle {
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 25;
-      animation: burst 0.52s ease-out forwards;
-    }
-    @keyframes burst {
-      0% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
-    }
-
-    .laser-beam {
-      position: absolute;
-      pointer-events: none;
-      z-index: 24;
-      background: linear-gradient(90deg, transparent, #e0f2fe, #38bdf8, #ffffff, #38bdf8, #e0f2fe, transparent);
-      box-shadow: 0 0 18px #38bdf8, 0 0 30px #ffffff;
-      animation: beamFade 0.34s ease-out forwards;
-    }
-    @keyframes beamFade {
-      0% { opacity: 1; transform: scaleY(1.3); }
-      100% { opacity: 0; transform: scaleY(0.15); }
-    }
-
-    .float-score {
-      position: absolute;
-      z-index: 30;
-      pointer-events: none;
-      font-weight: 900;
-      font-size: 1rem;
-      white-space: nowrap;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-      animation: floatUp 0.85s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-      25% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
-    }
-
+    .gem-tile.selected .gem-inner { transform: scale(1.1); box-shadow: 0 0 0 2.5px #fff, 0 0 20px rgba(255,255,255,.7); }
+    .gem-tile.clearing { z-index: 12; opacity: 0; }
+    .gem-tile.clearing .gem-inner { transform: scale(.15) rotate(25deg); filter: brightness(1.8); }
+    .gem-inner { width: 100%; height: 100%; border-radius: 11px; display: flex; align-items: center; justify-content: center; position: relative; transition: transform .18s cubic-bezier(.2,1.35,.4,1), filter .18s ease, box-shadow .18s ease; box-shadow: inset 0 2px 3px rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.38), 0 4px 10px rgba(0,0,0,.4); }
+    .gem-inner svg { width: 68%; height: 68%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); pointer-events: none; }
+    .gem-0 { background: linear-gradient(145deg,#fb7185,#be123c); }
+    .gem-1 { background: linear-gradient(145deg,#38bdf8,#0369a1); }
+    .gem-2 { background: linear-gradient(145deg,#34d399,#047857); }
+    .gem-3 { background: linear-gradient(145deg,#fbbf24,#b45309); }
+    .gem-4 { background: linear-gradient(145deg,#c084fc,#7e22ce); }
+    .gem-5 { background: linear-gradient(145deg,#fb923c,#c2410c); }
+    .gem-inner.special-h, .gem-inner.special-v { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 18px rgba(56,189,248,.85), inset 0 0 10px rgba(255,255,255,.55); animation: pulseSpecial 1.1s infinite ease-in-out; }
+    .special-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: #fff; font-weight: 900; font-size: 13px; text-shadow: 0 0 8px #000, 0 0 14px #38bdf8; }
+    .gem-inner.super-gem { background: conic-gradient(from 0deg,#f43f5e,#fbbf24,#34d399,#38bdf8,#c084fc,#f43f5e); border-radius: 50%; box-shadow: 0 0 22px rgba(255,255,255,.9), 0 0 32px rgba(192,132,252,.75); animation: spinSlow 3.5s linear infinite; }
+    .gem-inner.super-gem svg { width: 60%; height: 60%; animation: spinReverse 3.5s linear infinite; }
+    @keyframes pulseSpecial { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.3)} }
+    @keyframes spinSlow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    @keyframes spinReverse { from{transform:rotate(360deg)} to{transform:rotate(0)} }
+    .particle { position: absolute; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 25; animation: burst .52s ease-out forwards; }
+    @keyframes burst { 0%{transform:translate(-50%,-50%) scale(1.2);opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(0);opacity:0} }
+    .laser-beam { position: absolute; pointer-events: none; z-index: 24; background: linear-gradient(90deg,transparent,#e0f2fe,#38bdf8,#fff,#38bdf8,#e0f2fe,transparent); box-shadow: 0 0 18px #38bdf8, 0 0 30px #fff; animation: beamFade .34s ease-out forwards; }
+    @keyframes beamFade { 0%{opacity:1;transform:scaleY(1.3)} 100%{opacity:0;transform:scaleY(.15)} }
+    .float-score { position: absolute; z-index: 30; pointer-events: none; font-weight: 900; font-size: 1rem; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.9); animation: floatUp .85s ease-out forwards; }
+    @keyframes floatUp { 0%{opacity:1;transform:translate(-50%,0) scale(.85)} 25%{opacity:1;transform:translate(-50%,-14px) scale(1.15)} 100%{opacity:0;transform:translate(-50%,-44px) scale(.95)} }
     .level-scroll::-webkit-scrollbar { width: 5px; }
-    .level-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 999px;
-    }
-
-    /* 1. Матовый плотный фон брифинга для читаемости */
-    .briefing-matte {
-      background: rgba(2, 6, 23, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-    .briefing-panel {
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
-    }
+    .level-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,.3); border-radius: 999px; }
+    .briefing-matte { background: rgba(2,6,23,.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .briefing-panel { background: rgba(15,23,42,.96); border: 1px solid rgba(148,163,184,.28); box-shadow: 0 16px 40px rgba(0,0,0,.75); }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center">
+  <div id="splash-screen" aria-hidden="true" title="Tap to skip">
+    <img
+      src="./assets/neogems-splash.gif"
+      alt="NEOGEMS"
+      class="splash-gif"
+      onerror="this.style.display='none'; document.getElementById('splash-fallback').classList.remove('hidden');"
+    />
+    <div id="splash-fallback" class="hidden splash-gif flex items-center justify-center text-5xl bg-slate-900">💎</div>
+    <div class="text-xs font-semibold text-slate-300 tracking-wide">
+      Developed by <span class="text-sky-300 font-bold">Nechyporuk</span>
+    </div>
+  </div>
 
   <div class="w-full max-w-[430px] flex flex-col">
-
-    <!-- ==================== START MENU ==================== -->
-    <section id="screen-menu" class="flex flex-col items-center justify-between gap-5 py-3">
-      <div class="w-full flex items-center justify-between">
-        <div id="menu-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass text-[11px] font-bold text-sky-300 tracking-wider uppercase">
-          <span>✨</span> <span data-i18n="menuBadge">30 Levels • Match-3</span>
+    <section id="screen-menu" class="flex flex-col items-center justify-between gap-4 py-2">
+      <div class="w-full flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass text-[11px] font-bold text-sky-300 tracking-wider uppercase">
+          <span>✨</span> <span data-i18n="menuBadge">60 Levels • Match-3</span>
         </div>
-        <button id="btn-lang-menu" class="btn-tap glass px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-extrabold text-white" aria-label="Switch Language">
-          <span>🌐</span> <span id="lang-label-menu">EN</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-ad-life-menu" class="btn-tap glass px-2.5 py-1.5 rounded-xl flex items-center gap-1 text-[11px] font-extrabold text-rose-300" title="Free Life Ad">
+            <span>🎬+❤️</span> <span id="ad-life-timer-menu"></span>
+          </button>
+          <button id="btn-open-settings-menu" class="btn-tap glass w-8 h-8 rounded-xl flex items-center justify-center text-sm" aria-label="Settings">⚙️</button>
+        </div>
       </div>
 
-      <div class="text-center my-2">
-        <h1 class="neon-title text-[2.85rem] sm:text-5xl font-black leading-[1.05] uppercase">
-          NEOGEMS
-        </h1>
-        <p id="menu-subtitle" class="text-slate-400 text-xs sm:text-sm font-medium mt-3" data-i18n="menuSubtitle">
-          Match 4 for Blasters • Match 5 for Super Bombs
-        </p>
+      <div class="text-center my-1">
+        <h1 class="neon-title text-[2.85rem] sm:text-5xl font-black leading-[1.05] uppercase">NEOGEMS</h1>
+        <p class="text-slate-400 text-xs sm:text-sm font-medium mt-2" data-i18n="menuSubtitle">Match 4 for Blasters • Match 5 for Super Bombs</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 w-full">
-        <div class="glass rounded-2xl p-4 text-center">
+        <div class="glass rounded-2xl p-3.5 text-center">
           <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1" data-i18n="highScore">High Score</div>
           <div id="menu-best" class="text-2xl font-black text-amber-300">0</div>
         </div>
-        <div class="glass rounded-2xl p-4 text-center">
+        <div class="glass rounded-2xl p-3.5 text-center">
           <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1" data-i18n="lives">Lives</div>
-          <div id="menu-hearts" class="text-xl tracking-tight leading-8">❤️❤️❤️</div>
+          <div id="menu-hearts" class="text-base tracking-tight leading-7">❤️❤️❤️</div>
           <div id="menu-life-timer" class="text-[10px] font-bold text-sky-300 mt-0.5"></div>
         </div>
       </div>
 
-      <div class="glass rounded-2xl px-4 py-3 w-full flex items-center justify-between text-sm">
-        <span class="text-slate-300 font-semibold" data-i18n="starsEarned">Stars Earned</span>
-        <span class="font-black text-amber-300"><span id="menu-stars">0</span> / 90 ⭐</span>
-      </div>
-
-      <div class="flex flex-col gap-3 w-full">
-        <button id="btn-menu-play" class="btn-tap w-full py-4 rounded-2xl font-black text-lg bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-xl shadow-sky-500/20">
-          Play Level 1
-        </button>
-        <button id="btn-menu-levels" class="btn-tap glass w-full py-3.5 rounded-2xl font-extrabold text-base text-white hover:bg-slate-800/80" data-i18n="selectLevel30">
-          Select Level (30)
-        </button>
-        <button id="btn-menu-city" class="btn-tap glass w-full py-3.5 rounded-2xl font-extrabold text-base text-sky-300 hover:bg-slate-800/80 flex items-center justify-center gap-2">
-          <span>🏙️</span>
-          <span data-i18n="cyberCity">Cyber City</span>
-          <span class="text-xs font-black text-amber-300">(<span id="menu-city-pts">0</span>)</span>
+      <div class="grid grid-cols-2 gap-2.5 w-full">
+        <div class="glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span class="text-slate-300 font-semibold" data-i18n="starsEarned">Stars</span>
+          <span class="font-black text-amber-300"><span id="menu-stars">0</span> / 180 ⭐</span>
+        </div>
+        <button id="btn-daily-menu" class="btn-tap glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-extrabold text-amber-300">
+          <span>🎁 <span data-i18n="dailyReward">Daily</span></span>
+          <span id="daily-badge" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-[10px]">!</span>
         </button>
       </div>
 
-      <div class="flex items-center justify-center gap-3 w-full">
-        <button id="btn-toggle-sound" class="btn-tap glass flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-200">
-          <span id="icon-sound">🔊</span> <span data-i18n="sound">Sound</span>: <span id="label-sound">On</span>
-        </button>
-        <button id="btn-toggle-vibe" class="btn-tap glass flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-200">
-          <span id="icon-vibe">📳</span> <span data-i18n="haptics">Haptics</span>: <span id="label-vibe">On</span>
+      <div class="flex flex-col gap-2.5 w-full">
+        <button id="btn-menu-play" class="btn-tap w-full py-3.5 rounded-2xl font-black text-lg bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-xl shadow-sky-500/20">Play Level 1</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-menu-levels" class="btn-tap glass py-3 rounded-2xl font-extrabold text-sm text-white hover:bg-slate-800/80" data-i18n="selectLevel60">Levels (60)</button>
+          <button id="btn-menu-city" class="btn-tap glass py-3 rounded-2xl font-extrabold text-sm text-sky-300 hover:bg-slate-800/80 flex items-center justify-center gap-1.5">
+            <span>🏙️</span><span data-i18n="cyberCity">Cyber City</span><span class="text-[11px] font-black text-amber-300">(<span id="menu-city-pts">0</span>)</span>
+          </button>
+        </div>
+        <button id="btn-menu-shop" class="btn-tap glass py-3 rounded-2xl font-extrabold text-sm text-amber-300 hover:bg-slate-800/80 flex items-center justify-center gap-2">
+          <span>🛒</span><span data-i18n="shopTitle">Shop</span><span id="menu-dynamite-count" class="text-xs text-slate-200">• 🧨 0</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== LEVEL SELECT (30 LEVELS) ==================== -->
     <section id="screen-levels" class="hidden flex-col gap-4 py-1">
       <header class="flex items-center justify-between gap-2">
-        <button id="btn-levels-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold" aria-label="Back to Menu">
-          ←
-        </button>
+        <button id="btn-levels-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold">←</button>
         <div class="text-center min-w-0">
           <div class="text-[10px] font-black tracking-widest uppercase neon-title leading-none mb-1">NEOGEMS</div>
           <h2 class="text-lg font-black text-white leading-none" data-i18n="selectLevel">Select Level</h2>
-          <div class="text-xs font-bold text-amber-300 mt-1"><span id="levels-stars-total">0</span> / 90 ⭐</div>
+          <div class="text-xs font-bold text-amber-300 mt-1"><span id="levels-stars-total">0</span> / 180 ⭐</div>
         </div>
-        <button id="btn-lang-levels" class="btn-tap glass h-10 px-2.5 rounded-xl flex items-center justify-center text-xs font-extrabold text-white" aria-label="Switch Language">
-          <span id="lang-label-levels">EN</span>
-        </button>
+        <button id="btn-ad-life-levels" class="btn-tap glass h-10 px-2.5 rounded-xl flex items-center justify-center text-xs font-extrabold text-rose-300">🎬+❤️</button>
       </header>
-
-      <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 max-h-[66dvh] overflow-y-auto pr-1 pb-2"></div>
+      <div id="levels-grid" class="level-scroll grid grid-cols-5 gap-2.5 max-h-[68dvh] overflow-y-auto pr-1 pb-2"></div>
     </section>
 
-    <!-- ==================== CYBER CITY MENU ==================== -->
     <section id="screen-city" class="hidden flex-col gap-4 py-1">
       <header class="flex items-center justify-between gap-2">
-        <button id="btn-city-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold" aria-label="Back to Menu">
-          ←
-        </button>
+        <button id="btn-city-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold">←</button>
         <div class="text-center min-w-0">
           <div class="text-[10px] font-black tracking-widest uppercase neon-title leading-none mb-1">NEOGEMS</div>
           <h2 class="text-lg font-black text-white leading-none" data-i18n="cyberCity">Cyber City</h2>
           <div class="text-xs font-bold text-amber-300 mt-1"><span data-i18n="cityPts">Points</span>: <span id="city-pts-val">0</span></div>
         </div>
-        <button id="btn-lang-city" class="btn-tap glass h-10 px-2.5 rounded-xl flex items-center justify-center text-xs font-extrabold text-white" aria-label="Switch Language">
-          <span id="lang-label-city">EN</span>
-        </button>
+        <div class="w-10"></div>
       </header>
-
-      <div class="glass rounded-3xl p-4 relative overflow-hidden min-h-[156px] flex flex-col justify-between border border-sky-400/25">
+      <div class="glass rounded-3xl p-4 relative overflow-hidden min-h-[146px] flex flex-col justify-between border border-sky-400/25">
         <div class="flex items-center justify-between text-[11px] font-bold text-slate-300 z-10">
           <span data-i18n="cityProgress">City Levels</span>
-          <span class="text-sky-300"><span id="city-built-count">0</span> / 25</span>
+          <span class="text-sky-300"><span id="city-built-count">0</span> / 45</span>
         </div>
-
         <div class="relative h-24 flex items-end justify-around px-2 pt-4">
-          <div id="city-holo" class="hidden absolute -top-1 text-xs font-black tracking-widest px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/60 text-pink-200 shadow-[0_0_16px_rgba(244,114,182,0.6)]">
-            NEOGEMS
-          </div>
+          <div id="city-holo" class="hidden absolute -top-1 text-xs font-black tracking-widest px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/60 text-pink-200 shadow-[0_0_16px_rgba(244,114,182,0.6)]">NEOGEMS</div>
           <div id="city-plaza" class="w-11 h-9 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🏙️</div>
           <div id="city-market" class="w-11 h-12 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🏪</div>
           <div id="city-tower" class="w-11 h-16 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">📡</div>
           <div id="city-drone" class="w-11 h-11 rounded-t-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-base transition-all opacity-40">🛸</div>
         </div>
       </div>
-
-      <div id="city-upgrades-list" class="level-scroll flex flex-col gap-2.5 max-h-[48dvh] overflow-y-auto pr-1 pb-2"></div>
+      <div id="city-upgrades-list" class="level-scroll flex flex-col gap-2.5 max-h-[50dvh] overflow-y-auto pr-1 pb-2"></div>
     </section>
 
-    <!-- ==================== GAMEPLAY SCREEN ==================== -->
-    <section id="screen-game" class="hidden flex-col gap-3">
+    <section id="screen-shop" class="hidden flex-col gap-4 py-1">
       <header class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-game-menu" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold shrink-0" aria-label="Menu">
-            ←
-          </button>
+        <button id="btn-shop-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold">←</button>
+        <div class="text-center">
+          <div class="text-[10px] font-black tracking-widest uppercase neon-title leading-none mb-1">NEOGEMS</div>
+          <h2 class="text-lg font-black text-white leading-none" data-i18n="shopTitle">Shop</h2>
+        </div>
+        <div class="glass px-2.5 py-1.5 rounded-xl text-xs font-black text-amber-300">🧨 <span id="shop-dynamite">0</span></div>
+      </header>
+      <div class="flex flex-col gap-3">
+        <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-white" data-i18n="shopNoAdsTitle">Remove Ads</div>
+            <div class="text-xs text-slate-400" data-i18n="shopNoAdsDesc">Instant +5 moves without watching ads.</div>
+          </div>
+          <button id="btn-buy-noads" class="btn-tap px-3.5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 shrink-0">$4.99</button>
+        </div>
+        <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-white" data-i18n="shopMaxLivesTitle">Expand Lives to 5 ❤️</div>
+            <div class="text-xs text-slate-400" data-i18n="shopMaxLivesDesc">Raises max lives from 3 to 5 & refills.</div>
+          </div>
+          <button id="btn-buy-maxlives" class="btn-tap px-3.5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 shrink-0">$2.99</button>
+        </div>
+        <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-white" data-i18n="shopDynamiteTitle">Dynamite Pack ×3 🧨</div>
+            <div class="text-xs text-slate-400" data-i18n="shopDynamiteDesc">Blasts a 3×3 area + breaks chains.</div>
+          </div>
+          <button id="btn-buy-dynamite" class="btn-tap px-3.5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-500 text-slate-950 shrink-0">$1.99</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="hidden flex-col gap-4 py-1">
+      <header class="flex items-center justify-between gap-2">
+        <button id="btn-settings-back" class="btn-tap glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold">←</button>
+        <div class="text-center">
+          <div class="text-[10px] font-black tracking-widest uppercase neon-title leading-none mb-1">NEOGEMS</div>
+          <h2 class="text-lg font-black text-white leading-none" data-i18n="settingsTitle">Settings</h2>
+        </div>
+        <div class="w-10"></div>
+      </header>
+      <div class="flex flex-col gap-3">
+        <button id="btn-settings-lang" class="btn-tap glass rounded-2xl p-4 flex items-center justify-between text-sm font-bold">
+          <span>🌐 <span data-i18n="language">Language</span></span>
+          <span id="settings-lang-val" class="text-sky-300 font-black">EN</span>
+        </button>
+        <button id="btn-toggle-sound" class="btn-tap glass rounded-2xl p-4 flex items-center justify-between text-sm font-bold">
+          <span><span id="icon-sound">🔊</span> <span data-i18n="sound">Sound</span></span>
+          <span id="label-sound" class="text-amber-300 font-black">On</span>
+        </button>
+        <button id="btn-toggle-vibe" class="btn-tap glass rounded-2xl p-4 flex items-center justify-between text-sm font-bold">
+          <span><span id="icon-vibe">📳</span> <span data-i18n="haptics">Haptics</span></span>
+          <span id="label-vibe" class="text-amber-300 font-black">On</span>
+        </button>
+      </div>
+      <footer class="glass rounded-2xl p-4 text-center text-xs text-slate-400 mt-4 flex flex-col gap-1">
+        <div class="font-bold text-slate-300">NEOGEMS • v1.3.0</div>
+        <div class="text-[11px] text-slate-400">Developed by Nechyporuk</div>
+        <a href="mailto:neogems.support@gmail.com" class="text-sky-300 underline">neogems.support@gmail.com</a>
+      </footer>
+    </section>
+
+    <section id="screen-game" class="hidden flex-col gap-2.5">
+      <header class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btn-game-menu" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold shrink-0">←</button>
           <div class="min-w-0">
             <div class="text-[9px] font-black tracking-widest uppercase neon-title leading-none mb-0.5 truncate">NEOGEMS</div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-white leading-none"><span data-i18n="level">Level</span> <span id="ui-level">1</span></span>
-              <span id="ui-hearts" class="text-[11px] tracking-tight leading-none" aria-label="Lives">❤️❤️❤️</span>
-              <span id="ui-life-timer" class="text-[10px] font-bold text-sky-300 leading-none"></span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black text-white leading-none"><span data-i18n="level">Level</span> <span id="ui-level">1</span></span>
+              <span id="ui-hearts" class="text-[10px] tracking-tight leading-none">❤️❤️❤️</span>
+              <span id="ui-life-timer" class="text-[9px] font-bold text-sky-300 leading-none"></span>
             </div>
           </div>
         </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="glass rounded-xl px-2 py-1 text-center min-w-[54px]">
+        <div class="flex items-center gap-1 shrink-0">
+          <div class="glass rounded-xl px-2 py-1 text-center min-w-[50px]">
             <div class="text-[8px] uppercase tracking-wider text-slate-400 font-bold" data-i18n="score">Score</div>
             <div id="ui-score" class="text-xs font-black text-white leading-tight">0</div>
           </div>
-          <button id="btn-lang-game" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-[11px] font-extrabold text-white" aria-label="Switch Language">
-            <span id="lang-label-game">EN</span>
-          </button>
-          <button id="btn-game-sound" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-sm" aria-label="Toggle Sound">
-            🔊
-          </button>
-          <button id="btn-game-restart" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold" aria-label="Restart Level">
-            ↻
-          </button>
+          <button id="btn-ad-life-game" class="btn-tap glass h-9 px-2 rounded-xl flex items-center justify-center text-[11px] font-extrabold text-rose-300">🎬+❤️</button>
+          <button id="btn-game-restart" class="btn-tap glass w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold">↻</button>
         </div>
       </header>
 
       <section class="glass rounded-2xl p-2.5 flex items-center gap-2.5">
-        <div class="flex flex-col items-center justify-center bg-slate-900/90 border border-sky-400/30 rounded-xl px-3 py-1.5 min-w-[60px] shrink-0">
+        <div class="flex flex-col items-center justify-center bg-slate-900/90 border border-sky-400/30 rounded-xl px-3 py-1.5 min-w-[58px] shrink-0">
           <span class="text-[9px] uppercase tracking-wider text-sky-300 font-bold" data-i18n="moves">Moves</span>
           <span id="ui-moves" class="text-xl font-black text-white leading-tight">18</span>
         </div>
-
         <div class="flex-1 flex flex-col gap-1.5 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center flex-wrap gap-1.5 min-w-0">
@@ -456,6 +295,7 @@
 
       <section id="board-shell" aria-label="Match-3 Board">
         <div id="board"></div>
+        <div id="obstacle-layer" class="obstacle-layer"></div>
         <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden rounded-[22px]"></div>
 
         <div id="modal-briefing" class="hidden absolute inset-0 z-40 rounded-[22px] briefing-matte flex flex-col items-center justify-center p-5 text-center">
@@ -466,271 +306,168 @@
             <h2 class="text-2xl font-black text-white mb-1" data-i18n="briefingTitle">Level Objective</h2>
             <p class="text-xs text-slate-200 mb-3 max-w-[260px]" id="briefing-moves-info"></p>
             <div id="briefing-objectives" class="flex items-center justify-center flex-wrap gap-2 mb-5 max-w-[280px]"></div>
-            <button id="btn-briefing-start" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-base bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">
-              Start
-            </button>
+            <button id="btn-briefing-start" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-base bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">Start</button>
           </div>
         </div>
 
         <div id="shuffle-toast" class="hidden absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
-          <div class="glass px-5 py-2.5 rounded-2xl font-black text-sky-300 text-sm tracking-wide shadow-2xl" data-i18n="shuffling">
-            🔀 Shuffling board...
-          </div>
+          <div class="glass px-5 py-2.5 rounded-2xl font-black text-sky-300 text-sm tracking-wide shadow-2xl" data-i18n="shuffling">🔀 Shuffling board...</div>
         </div>
 
         <div id="modal-ad" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
           <div class="text-4xl mb-2">⏳</div>
           <h2 class="text-2xl font-black text-white mb-1" data-i18n="outOfMovesTitle">Out of Moves!</h2>
           <div id="ad-remaining-badge" class="text-[11px] font-bold text-sky-300 mb-2"></div>
-          <p class="text-xs text-slate-300 mb-4 max-w-[260px]" id="ad-modal-desc">
-            Watch a short video to get <b class="text-amber-300">+5 extra moves</b> and keep your life!
-          </p>
-          <button id="btn-watch-ad" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-amber-400 via-pink-500 to-sky-400 text-slate-950 shadow-lg shadow-amber-500/20 mb-2.5">
-            🎬 Watch Ad (+5 Moves)
-          </button>
-          <button id="btn-ad-giveup" class="btn-tap glass w-full max-w-[240px] py-2.5 rounded-xl font-bold text-xs text-slate-300 hover:text-white" data-i18n="giveUp">
-            Give Up (-1 ❤️)
-          </button>
+          <p class="text-xs text-slate-300 mb-4 max-w-[260px]" id="ad-modal-desc"></p>
+          <button id="btn-watch-ad" class="btn-tap w-full max-w-[240px] py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-amber-400 via-pink-500 to-sky-400 text-slate-950 shadow-lg shadow-amber-500/20 mb-2.5">🎬 Watch Ad (+5)</button>
+          <button id="btn-ad-giveup" class="btn-tap glass w-full max-w-[240px] py-2.5 rounded-xl font-bold text-xs text-slate-300 hover:text-white" data-i18n="giveUp">Give Up (-1 ❤️)</button>
         </div>
 
         <div id="modal-result" class="hidden absolute inset-0 z-40 rounded-[22px] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center">
           <div id="result-icon" class="text-5xl mb-1.5">🎉</div>
           <h2 id="result-title" class="text-2xl font-black text-white mb-1">Level Clear!</h2>
           <div id="result-stars" class="text-2xl tracking-widest mb-2 hidden">⭐⭐⭐</div>
-          <p id="result-desc" class="text-xs text-slate-300 mb-4 max-w-[250px]">Great job!</p>
+          <p id="result-desc" class="text-xs text-slate-300 mb-4 max-w-[250px]"></p>
           <div class="grid grid-cols-2 gap-2 w-full max-w-[240px] mb-4">
             <div class="bg-slate-900/90 border border-slate-700/60 rounded-xl p-2">
               <div class="text-[9px] uppercase text-slate-400 font-bold" data-i18n="score">Score</div>
               <div id="result-score" class="text-base font-black text-amber-300">0</div>
             </div>
             <div class="bg-slate-900/90 border border-slate-700/60 rounded-xl p-2">
-              <div class="text-[9px] uppercase text-slate-400 font-bold" data-i18n="bonus">Bonus</div>
+              <div id="result-bonus-label" class="text-[9px] uppercase text-slate-400 font-bold" data-i18n="bonus">Bonus</div>
               <div id="result-bonus" class="text-base font-black text-sky-300">+0</div>
             </div>
           </div>
-          <button id="result-primary-btn" class="btn-tap w-full max-w-[240px] py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg mb-2">
-            Next Level
-          </button>
-          <button id="result-menu-btn" class="btn-tap glass w-full max-w-[240px] py-2 rounded-xl font-bold text-xs text-slate-300" data-i18n="backToLevels">
-            Back to Levels
-          </button>
+          <button id="result-primary-btn" class="btn-tap w-full max-w-[240px] py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-pink-500 via-amber-400 to-sky-400 text-slate-950 shadow-lg mb-2">Next Level</button>
+          <button id="result-menu-btn" class="btn-tap glass w-full max-w-[240px] py-2 rounded-xl font-bold text-xs text-slate-300" data-i18n="backToLevels">Back to Levels</button>
         </div>
       </section>
 
       <footer class="flex items-center justify-between text-[11px] text-slate-400 px-1 gap-2">
-        <span id="footer-hint-left">4-match: <b class="text-sky-300">↔/↕ Blast</b> • 5/L/T: <b class="text-pink-300">Super</b></span>
+        <button id="btn-use-dynamite" class="btn-tap glass px-3 py-1.5 rounded-xl font-extrabold text-amber-300 flex items-center gap-1.5">
+          <span>🧨</span> <span data-i18n="dynamite">Dynamite</span> (<span id="game-dynamite-count">0</span>)
+        </button>
         <span data-i18n="tapBonus">Tap bonus to trigger</span>
       </footer>
     </section>
+  </div>
 
+  <div id="modal-daily" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 w-full max-w-[340px] text-center flex flex-col gap-3">
+      <div class="text-4xl">🎁</div>
+      <h3 class="text-xl font-black text-white" data-i18n="dailyTitle">Daily Reward</h3>
+      <p id="daily-desc" class="text-xs text-slate-300"></p>
+      <div class="glass rounded-2xl p-3 text-sm font-black text-amber-300">+1 🧨 <span data-i18n="dynamite">Dynamite</span> • +80 <span data-i18n="cityPts">Points</span></div>
+      <button id="btn-claim-daily" class="btn-tap py-3 rounded-xl font-black text-sm bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950">Claim</button>
+      <button id="btn-close-daily" class="btn-tap text-xs font-bold text-slate-400 py-1" data-i18n="close">Close</button>
+    </div>
   </div>
 
   <script>
     (() => {
       const LANG_ORDER = ['en', 'ru', 'uk'];
-      const MAX_LIVES = 3;
-      const LIFE_REGEN_MS = 5 * 60 * 1000;
-      const MAX_ADS_PER_LEVEL = 3;
-      const CITY_MAX_LEVEL = 5;
+      const DEFAULT_MAX_LIVES = 3, EXPANDED_MAX_LIVES = 5;
+      const LIFE_REGEN_MS = 20 * 60 * 1000, AD_LIFE_COOLDOWN_MS = 60 * 60 * 1000;
+      const MAX_ADS_PER_LEVEL = 3, CITY_MAX_LEVEL = 9;
 
       function formatMovesPhrase(lang, count) {
         const n = Math.abs(Number(count) || 0);
-        if (lang === 'en') {
-          return `${n} ${n === 1 ? 'move' : 'moves'}`;
-        }
-        if (lang === 'uk') {
-          const mod100 = n % 100;
-          const mod10 = n % 10;
-          let word = 'ходів';
-          if (mod100 < 11 || mod100 > 14) {
-            if (mod10 === 1) word = 'хід';
-            else if (mod10 >= 2 && mod10 <= 4) word = 'ходи';
-          }
-          return `${n} ${word}`;
-        }
-        const mod100 = n % 100;
-        const mod10 = n % 10;
-        let word = 'ходов';
-        if (mod100 < 11 || mod100 > 14) {
-          if (mod10 === 1) word = 'ход';
-          else if (mod10 >= 2 && mod10 <= 4) word = 'хода';
-        }
-        return `${n} ${word}`;
+        if (lang === 'en') return `${n} ${n === 1 ? 'move' : 'moves'}`;
+        const m100 = n % 100, m10 = n % 10;
+        if (lang === 'uk') return `${n} ${(m100 < 11 || m100 > 14) ? (m10 === 1 ? 'хід' : m10 >= 2 && m10 <= 4 ? 'ходи' : 'ходів') : 'ходів'}`;
+        return `${n} ${(m100 < 11 || m100 > 14) ? (m10 === 1 ? 'ход' : m10 >= 2 && m10 <= 4 ? 'хода' : 'ходов') : 'ходов'}`;
       }
 
       const I18N = {
         en: {
-          code: 'EN',
-          menuBadge: '30 Levels • Match-3',
-          menuSubtitle: 'Match 4 for Blasters • Match 5 for Super Bombs',
-          highScore: 'High Score',
-          lives: 'Lives',
-          starsEarned: 'Stars Earned',
-          playLevel: (n) => `Play Level ${n}`,
-          selectLevel30: 'Select Level (30)',
-          selectLevel: 'Select Level',
-          cyberCity: 'Cyber City',
-          cityPts: 'Points',
-          cityProgress: 'City Levels',
-          maxLevel: 'MAX',
-          upgradeBtn: 'Upgrade',
-          sound: 'Sound',
-          haptics: 'Haptics',
-          on: 'On',
-          off: 'Off',
-          level: 'Level',
-          score: 'Score',
-          bonus: 'Bonus',
-          moves: 'Moves',
-          goalLabel: 'Goal:',
-          briefingTitle: 'Level Objective',
-          briefingMoves: (m) => `Complete the goal in ${formatMovesPhrase('en', m)}.`,
-          briefingSpecials: (n) => `${n} specials`,
-          briefingStart: 'Start',
-          shuffling: '🔀 Shuffling board...',
-          outOfMovesTitle: 'Out of Moves!',
-          adRemaining: (used, max) => `Ad uses this level: ${used}/${max}`,
-          adModalDesc: 'Watch a short video to get <b class="text-amber-300">+5 extra moves</b> and keep your life!',
-          watchAd: '🎬 Watch Ad (+5 Moves)',
-          watchingAd: (s) => `⏳ Watching ad... (${s}s)`,
-          giveUp: 'Give Up (-1 ❤️)',
-          extraMovesFloat: '+5 MOVES!',
-          allClearedTitle: 'All 30 Levels Cleared!',
-          levelClearTitle: (n) => `Level ${n} Clear!`,
-          movesBonusDesc: (m, pts) => `Moves bonus (${m}×120). +${pts} city pts.`,
-          failCityPtsDesc: (l, pts) => `${l} ${l === 1 ? 'life' : 'lives'} left. +${pts} city pts.`,
-          playLevel1: 'Play Level 1',
-          nextLevelBtn: (n) => `Level ${n}`,
-          outOfMovesLose: 'Out of Moves',
-          retryLevel: 'Retry Level',
-          noLivesTitle: 'No Lives Left',
-          noLivesDesc: 'Wait for regen or refill 3 lives to keep playing.',
-          refillLives: 'Refill 3 ❤️',
-          backToLevels: 'Back to Levels',
-          footerHintLeft: '4-match: <b class="text-sky-300">↔/↕ Blast</b> • 5/L/T: <b class="text-pink-300">Super</b>',
-          tapBonus: 'Tap bonus to trigger',
-          lifeRegenIn: (mmss) => `+1 ❤️ in ${mmss}`
+          code:'EN', menuBadge:'60 Levels • Match-3', menuSubtitle:'Match 4 for Blasters • Match 5 for Super Bombs',
+          highScore:'High Score', lives:'Lives', starsEarned:'Stars', dailyReward:'Daily', dailyTitle:'Daily Reward',
+          dailyDesc:(d)=>`Day ${d} streak! Grab your daily Dynamite and city points.`, claim:'Claim', claimed:'Claimed today', close:'Close',
+          playLevel:(n)=>`Play Level ${n}`, selectLevel60:'Levels (60)', selectLevel:'Select Level',
+          cyberCity:'Cyber City', cityPts:'Points', cityProgress:'City Levels', maxLevel:'MAX', upgradeBtn:'Upgrade',
+          shopTitle:'Shop', shopNoAdsTitle:'Remove Ads', shopNoAdsDesc:'Instant +5 moves without watching ads.',
+          shopMaxLivesTitle:'Expand Lives to 5 ❤️', shopMaxLivesDesc:'Raises max lives from 3 to 5 & refills.',
+          shopDynamiteTitle:'Dynamite Pack ×3 🧨', shopDynamiteDesc:'Blasts a 3×3 area + breaks chains.', purchased:'Owned',
+          settingsTitle:'Settings', language:'Language', sound:'Sound', haptics:'Haptics', on:'On', off:'Off',
+          level:'Level', score:'Score', bonus:'Bonus', moves:'Moves', goalLabel:'Goal:', briefingTitle:'Level Objective',
+          briefingMoves:(m)=>`Complete the goal in ${formatMovesPhrase('en',m)}.`, briefingSpecials:(n)=>`${n} specials`, briefingChains:(n)=>`${n} chains`,
+          briefingStart:'Start', shuffling:'🔀 Shuffling board...', outOfMovesTitle:'Out of Moves!',
+          adRemaining:(u,max)=>`Ad uses this level: ${u}/${max}`, adModalDesc:'Watch a short video for <b class="text-amber-300">+5 extra moves</b>!',
+          watchAd:'🎬 Watch Ad (+5)', watchingAd:(s)=>`⏳ ${s}s`, giveUp:'Give Up (-1 ❤️)', extraMovesFloat:'+5 MOVES!',
+          allClearedTitle:'All 60 Levels Cleared!', levelClearTitle:(n)=>`Level ${n} Clear!`,
+          movesBonusDesc:(pts)=>`Bonus for remaining moves. +${pts} city pts.`,
+          failDesc:(l)=>`${l} ${l===1?'life':'lives'} left. No city pts on fail.`,
+          playLevel1:'Play Level 1', nextLevelBtn:(n)=>`Level ${n}`, outOfMovesLose:'Out of Moves', retryLevel:'Retry Level',
+          noLivesTitle:'No Lives Left', noLivesDesc:'Wait for regen or watch ad / refill lives.', refillLives:'Refill Lives ❤️', backToLevels:'Back to Levels',
+          dynamite:'Dynamite', tapBonus:'Tap bonus to trigger', lifeRegenIn:(mmss)=>`+1 ❤️ ${mmss}`, adLifeReady:'Ready'
         },
         ru: {
-          code: 'RU',
-          menuBadge: '30 уровней • Три в ряд',
-          menuSubtitle: '4 в ряд — Бластер • 5 в ряд — Супер-бомба',
-          highScore: 'Рекорд',
-          lives: 'Жизни',
-          starsEarned: 'Звёзд собрано',
-          playLevel: (n) => `Играть (Ур. ${n})`,
-          selectLevel30: 'Выбор уровня (30)',
-          selectLevel: 'Выбор уровня',
-          cyberCity: 'Кибер-город',
-          cityPts: 'Очки города',
-          cityProgress: 'Уровней города',
-          maxLevel: 'МАКС',
-          upgradeBtn: 'Улучшить',
-          sound: 'Звук',
-          haptics: 'Вибрация',
-          on: 'Вкл',
-          off: 'Выкл',
-          level: 'Ур.',
-          score: 'Очки',
-          bonus: 'Бонус',
-          moves: 'Ходы',
-          goalLabel: 'Цель:',
-          briefingTitle: 'Задача уровня',
-          briefingMoves: (m) => `Выполните цель за ${formatMovesPhrase('ru', m)}.`,
-          briefingSpecials: (n) => `${n} бонусов`,
-          briefingStart: 'Вперёд',
-          shuffling: '🔀 Перемешивание поля...',
-          outOfMovesTitle: 'Ходы закончились!',
-          adRemaining: (used, max) => `Реклама за уровень: ${used}/${max}`,
-          adModalDesc: 'Посмотрите короткое видео, чтобы получить <b class="text-amber-300">+5 ходов</b> и сохранить жизнь!',
-          watchAd: '🎬 Смотреть рекламу (+5)',
-          watchingAd: (s) => `⏳ Просмотр... (${s}с)`,
-          giveUp: 'Сдаться (-1 ❤️)',
-          extraMovesFloat: '+5 ХОДОВ!',
-          allClearedTitle: 'Все 30 уровней пройдены!',
-          levelClearTitle: (n) => `Уровень ${n} пройден!`,
-          movesBonusDesc: (m, pts) => `Бонус за ходы (${m}×120). +${pts} очков города.`,
-          failCityPtsDesc: (l, pts) => `Осталось жизней: ${l}. +${pts} очков города.`,
-          playLevel1: 'Играть с 1 уровня',
-          nextLevelBtn: (n) => `Уровень ${n}`,
-          outOfMovesLose: 'Ходы закончились',
-          retryLevel: 'Повторить уровень',
-          noLivesTitle: 'Нет жизней',
-          noLivesDesc: 'Дождитесь восстановления или пополните 3 жизни.',
-          refillLives: 'Восстановить 3 ❤️',
-          backToLevels: 'К списку уровней',
-          footerHintLeft: '4 в ряд: <b class="text-sky-300">↔/↕ Луч</b> • 5/L/T: <b class="text-pink-300">Супер</b>',
-          tapBonus: 'Тап по бонусу — взрыв',
-          lifeRegenIn: (mmss) => `+1 ❤️ через ${mmss}`
+          code:'RU', menuBadge:'60 уровней • Три в ряд', menuSubtitle:'4 в ряд — Бластер • 5 в ряд — Супер-бомба',
+          highScore:'Рекорд', lives:'Жизни', starsEarned:'Звёзды', dailyReward:'Награда', dailyTitle:'Ежедневная награда',
+          dailyDesc:(d)=>`Серия: день ${d}! Забирай Динамит и очки города.`, claim:'Забрать', claimed:'Уже получено', close:'Закрыть',
+          playLevel:(n)=>`Играть (Ур. ${n})`, selectLevel60:'Уровни (60)', selectLevel:'Выбор уровня',
+          cyberCity:'Кибер-город', cityPts:'Очки города', cityProgress:'Уровней города', maxLevel:'МАКС', upgradeBtn:'Улучшить',
+          shopTitle:'Магазин', shopNoAdsTitle:'Убрать рекламу', shopNoAdsDesc:'+5 ходов без просмотра рекламы.',
+          shopMaxLivesTitle:'Лимит 5 жизней ❤️', shopMaxLivesDesc:'Увеличивает максимум с 3 до 5 и лечит.',
+          shopDynamiteTitle:'Набор Динамита ×3 🧨', shopDynamiteDesc:'Взрывает 3×3 и рвёт цепи.', purchased:'Куплено',
+          settingsTitle:'Настройки', language:'Язык', sound:'Звук', haptics:'Вибрация', on:'Вкл', off:'Выкл',
+          level:'Ур.', score:'Очки', bonus:'Бонус', moves:'Ходы', goalLabel:'Цель:', briefingTitle:'Задача уровня',
+          briefingMoves:(m)=>`Выполните цель за ${formatMovesPhrase('ru',m)}.`, briefingSpecials:(n)=>`${n} бонусов`, briefingChains:(n)=>`${n} цепей`,
+          briefingStart:'Вперёд', shuffling:'🔀 Перемешивание поля...', outOfMovesTitle:'Ходы закончились!',
+          adRemaining:(u,max)=>`Реклама за уровень: ${u}/${max}`, adModalDesc:'Посмотрите видео за <b class="text-amber-300">+5 ходов</b>!',
+          watchAd:'🎬 Реклама (+5)', watchingAd:(s)=>`⏳ ${s}с`, giveUp:'Сдаться (-1 ❤️)', extraMovesFloat:'+5 ХОДОВ!',
+          allClearedTitle:'Все 60 уровней пройдены!', levelClearTitle:(n)=>`Уровень ${n} пройден!`,
+          movesBonusDesc:(pts)=>`Бонус за оставшиеся ходы. +${pts} очков города.`,
+          failDesc:(l)=>`Осталось жизней: ${l}. Очки города за поражение не начисляются.`,
+          playLevel1:'Играть с 1 уровня', nextLevelBtn:(n)=>`Уровень ${n}`, outOfMovesLose:'Ходы закончились', retryLevel:'Повторить уровень',
+          noLivesTitle:'Нет жизней', noLivesDesc:'Дождитесь восстановления или используйте рекламу/магазин.', refillLives:'Восстановить ❤️', backToLevels:'К списку уровней',
+          dynamite:'Динамит', tapBonus:'Тап по бонусу — взрыв', lifeRegenIn:(mmss)=>`+1 ❤️ ${mmss}`, adLifeReady:'Готово'
         },
         uk: {
-          code: 'UK',
-          menuBadge: '30 рівнів • Три в ряд',
-          menuSubtitle: '4 в ряд — Бластер • 5 в ряд — Супер-бомба',
-          highScore: 'Рекорд',
-          lives: 'Життя',
-          starsEarned: 'Зірок зібрано',
-          playLevel: (n) => `Грати (Рів. ${n})`,
-          selectLevel30: 'Вибір рівня (30)',
-          selectLevel: 'Вибір рівня',
-          cyberCity: 'Кібер-місто',
-          cityPts: 'Очки міста',
-          cityProgress: 'Рівнів міста',
-          maxLevel: 'МАКС',
-          upgradeBtn: 'Покращити',
-          sound: 'Звук',
-          haptics: 'Вібрація',
-          on: 'Увімк',
-          off: 'Вимк',
-          level: 'Рів.',
-          score: 'Очки',
-          bonus: 'Бонус',
-          moves: 'Ходи',
-          goalLabel: 'Ціль:',
-          briefingTitle: 'Завдання рівня',
-          briefingMoves: (m) => `Виконайте ціль за ${formatMovesPhrase('uk', m)}.`,
-          briefingSpecials: (n) => `${n} бонусів`,
-          briefingStart: 'Вперед',
-          shuffling: '🔀 Перемішування поля...',
-          outOfMovesTitle: 'Ходи закінчилися!',
-          adRemaining: (used, max) => `Реклама за рівень: ${used}/${max}`,
-          adModalDesc: 'Перегляньте коротке відео, щоб отримати <b class="text-amber-300">+5 ходів</b> і зберегти життя!',
-          watchAd: '🎬 Дивитись рекламу (+5)',
-          watchingAd: (s) => `⏳ Перегляд... (${s}с)`,
-          giveUp: 'Здатися (-1 ❤️)',
-          extraMovesFloat: '+5 ХОДІВ!',
-          allClearedTitle: 'Усі 30 рівнів пройдено!',
-          levelClearTitle: (n) => `Рівень ${n} пройдено!`,
-          movesBonusDesc: (m, pts) => `Бонус за ходи (${m}×120). +${pts} очок міста.`,
-          failCityPtsDesc: (l, pts) => `Залишилось життів: ${l}. +${pts} очок міста.`,
-          playLevel1: 'Грати з 1 рівня',
-          nextLevelBtn: (n) => `Рівень ${n}`,
-          outOfMovesLose: 'Ходи закінчилися',
-          retryLevel: 'Повторити рівень',
-          noLivesTitle: 'Немає життів',
-          noLivesDesc: 'Зачекайте відновлення або поповніть 3 життя.',
-          refillLives: 'Відновити 3 ❤️',
-          backToLevels: 'До списку рівнів',
-          footerHintLeft: '4 в ряд: <b class="text-sky-300">↔/↕ Промінь</b> • 5/L/T: <b class="text-pink-300">Супер</b>',
-          tapBonus: 'Тап по бонусу — вибух',
-          lifeRegenIn: (mmss) => `+1 ❤️ за ${mmss}`
+          code:'UK', menuBadge:'60 рівнів • Три в ряд', menuSubtitle:'4 в ряд — Промінь • 5 в ряд — Супер-бомба',
+          highScore:'Рекорд', lives:'Життя', starsEarned:'Зірки', dailyReward:'Нагорода', dailyTitle:'Щоденна нагорода',
+          dailyDesc:(d)=>`Серія: день ${d}! Забирай Динаміт і очки міста.`, claim:'Забрати', claimed:'Вже отримано', close:'Закрити',
+          playLevel:(n)=>`Грати (Рів. ${n})`, selectLevel60:'Рівні (60)', selectLevel:'Вибір рівня',
+          cyberCity:'Кібер-місто', cityPts:'Очки міста', cityProgress:'Рівнів міста', maxLevel:'МАКС', upgradeBtn:'Покращити',
+          shopTitle:'Магазин', shopNoAdsTitle:'Прибрати рекламу', shopNoAdsDesc:'+5 ходів без реклами.',
+          shopMaxLivesTitle:'Ліміт 5 життів ❤️', shopMaxLivesDesc:'Збільшує максимум з 3 до 5 та лікує.',
+          shopDynamiteTitle:'Набір Динаміту ×3 🧨', shopDynamiteDesc:'Підриває 3×3 і рве ланцюги.', purchased:'Куплено',
+          settingsTitle:'Налаштування', language:'Мова', sound:'Звук', haptics:'Вібрація', on:'Увімк', off:'Вимк',
+          level:'Рів.', score:'Очки', bonus:'Бонус', moves:'Ходи', goalLabel:'Ціль:', briefingTitle:'Завдання рівня',
+          briefingMoves:(m)=>`Виконайте ціль за ${formatMovesPhrase('uk',m)}.`, briefingSpecials:(n)=>`${n} бонусів`, briefingChains:(n)=>`${n} ланцюгів`,
+          briefingStart:'Вперед', shuffling:'🔀 Перемішування поля...', outOfMovesTitle:'Ходи закінчилися!',
+          adRemaining:(u,max)=>`Реклама за рівень: ${u}/${max}`, adModalDesc:'Перегляньте відео за <b class="text-amber-300">+5 ходів</b>!',
+          watchAd:'🎬 Реклама (+5)', watchingAd:(s)=>`⏳ ${s}с`, giveUp:'Здатися (-1 ❤️)', extraMovesFloat:'+5 ХОДІВ!',
+          allClearedTitle:'Усі 60 рівнів пройдено!', levelClearTitle:(n)=>`Рівень ${n} пройдено!`,
+          movesBonusDesc:(pts)=>`Бонус за залишок ходів. +${pts} очок міста.`,
+          failDesc:(l)=>`Залишилось життів: ${l}. Очки міста за поразку не нараховуються.`,
+          playLevel1:'Грати з 1 рівня', nextLevelBtn:(n)=>`Рівень ${n}`, outOfMovesLose:'Ходи закінчилися', retryLevel:'Повторити рівень',
+          noLivesTitle:'Немає життів', noLivesDesc:'Зачекайте відновлення або скористайтесь рекламою/магазином.', refillLives:'Відновити ❤️', backToLevels:'До списку рівнів',
+          dynamite:'Динаміт', tapBonus:'Тап по бонусу — вибух', lifeRegenIn:(mmss)=>`+1 ❤️ ${mmss}`, adLifeReady:'Готово'
         }
       };
 
       const CITY_UPGRADES = [
-        { id: 'plaza',    baseCost: 350,  step: 250, icon: '🏙️', elId: 'city-plaza',  name: { en: 'Neon Plaza',       ru: 'Неоновая площадь',  uk: 'Неонова площа' },    perk: { en: 'District base',    ru: 'База квартала',     uk: 'База кварталу' } },
-        { id: 'market',   baseCost: 600,  step: 400, icon: '🏪', elId: 'city-market', name: { en: 'Synth Market',     ru: 'Рынок синтеза',     uk: 'Ринок синтезу' },    perk: { en: 'Neon stalls',      ru: 'Голо-лавки',        uk: 'Голо-ятки' } },
-        { id: 'tower',    baseCost: 900,  step: 600, icon: '📡', elId: 'city-tower',  name: { en: 'Relay Tower',      ru: 'Релейная башня',    uk: 'Релейна вежа' },     perk: { en: '+blast pts/lvl',   ru: '+очки лучей/ур',    uk: '+очки променів/рів' } },
-        { id: 'drone',    baseCost: 1300, step: 850, icon: '🛸', elId: 'city-drone',  name: { en: 'Drone Port',       ru: 'Дрон-порт',         uk: 'Дрон-порт' },        perk: { en: 'Sky patrol',       ru: 'Патруль дронов',    uk: 'Патруль дронів' } },
-        { id: 'hologram', baseCost: 1800, step: 1100,icon: '✨', elId: 'city-holo',   name: { en: 'NEOGEMS Hologram', ru: 'Голограмма NEOGEMS',uk: 'Голограма NEOGEMS' },perk: { en: '+score %/lvl',     ru: '+% к очкам/ур',     uk: '+% до очок/рів' } }
+        { id:'plaza', baseCost:300, step:220, icon:'🏙️', elId:'city-plaza',
+          name:{ en:'Neon Plaza', ru:'Неоновая площадь', uk:'Неонова площа' },
+          desc:{ en:(l)=>`Adds +${l*20} bonus points on every cascade combo (2× or higher).`, ru:(l)=>`Даёт +${l*20} доп. очков за каждое комбо (×2 и выше).`, uk:(l)=>`Дає +${l*20} дод. очок за кожне комбо (×2 і вище).` } },
+        { id:'market', baseCost:500, step:320, icon:'🏪', elId:'city-market',
+          name:{ en:'Synth Market', ru:'Рынок синтеза', uk:'Ринок синтезу' },
+          desc:{ en:(l)=>`Boosts points for cleared crystals by +${l*6}% (all colors).`, ru:(l)=>`Увеличивает очки за собранные кристаллы на +${l*6}%.`, uk:(l)=>`Збільшує очки за зібрані кристали на +${l*6}%.` } },
+        { id:'tower', baseCost:750, step:450, icon:'📡', elId:'city-tower',
+          name:{ en:'Relay Tower', ru:'Релейная башня', uk:'Релейна вежа' },
+          desc:{ en:(l)=>`Line blasters (↔/↕) grant +${l*35} extra points per blast.`, ru:(l)=>`Лучи (↔/↕) приносят ещё +${l*35} очков за каждый взрыв.`, uk:(l)=>`Промені (↔/↕) приносят ще +${l*35} очок за вибух.` } },
+        { id:'drone', baseCost:1000, step:650, icon:'🛸', elId:'city-drone',
+          name:{ en:'Drone Port', ru:'Дрон-порт', uk:'Дрон-порт' },
+          desc:{ en:(l)=>`Grants +1 free 🧨 at level start every 3 levels (now: +${Math.floor(l/3)}).`, ru:(l)=>`Даёт +1 бесплатный 🧨 на старт уровня за каждые 3 ур. (сейчас: +${Math.floor(l/3)}).`, uk:(l)=>`Дає +1 безкоштовний 🧨 на старт за кожні 3 рів. (зараз: +${Math.floor(l/3)}).` } },
+        { id:'hologram', baseCost:1400, step:850, icon:'✨', elId:'city-holo',
+          name:{ en:'NEOGEMS Hologram', ru:'Голограмма NEOGEMS', uk:'Голограма NEOGEMS' },
+          desc:{ en:(l)=>`Global score multiplier: +${l*4}% to all level points.`, ru:(l)=>`Общий множитель счёта: +${l*4}% ко всем очкам уровня.`, uk:(l)=>`Загальний множник: +${l*4}% до всіх очок рівня.` } }
       ];
 
-      const SIZE = 8;
-      const GEM_TYPES = 6;
-      const TOTAL_LEVELS = 30;
-      const STORAGE_KEY = 'crystal_match_save_v1';
-
-      const GEM_COLORS = ['#fb7185', '#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb923c'];
+      const SIZE = 8, GEM_TYPES = 6, TOTAL_LEVELS = 60;
+      const STORAGE_KEY = 'neogems_save_v13', COOKIE_KEY = 'neogems_save_v13=';
+      const GEM_COLORS = ['#fb7185','#38bdf8','#34d399','#fbbf24','#c084fc','#fb923c'];
       const GEM_SVGS = [
         `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2L20 12L12 22L4 12Z"/></svg>`,
         `<svg viewBox="0 0 24 24" fill="white" fill-opacity="0.92"><path d="M12 2C12 2 5 9.5 5 14.5C5 18.6 8.1 22 12 22C15.9 22 19 18.6 19 14.5C19 9.5 12 2 12 2Z"/></svg>`,
@@ -741,1314 +478,441 @@
       ];
       const SUPER_SVG = `<svg viewBox="0 0 24 24" fill="white"><path d="M12 1L15.1 8.4L23 9.2L17 14.5L18.8 22.3L12 18.2L5.2 22.3L7 14.5L1 9.2L8.9 8.4Z"/></svg>`;
 
-      const LEVELS = [
-        { moves: 18, score: 1000 }, { moves: 18, colors: { 0: 15 } }, { moves: 19, colors: { 1: 18 } },
-        { moves: 20, score: 1800 }, { moves: 20, colors: { 2: 20, 3: 15 } }, { moves: 20, specials: 2 },
-        { moves: 21, colors: { 4: 24 } }, { moves: 20, colors: { 0: 18, 1: 18 } }, { moves: 22, score: 2800 },
-        { moves: 22, specials: 3 }, { moves: 22, colors: { 5: 25, 2: 20 } }, { moves: 21, score: 3400 },
-        { moves: 23, colors: { 3: 26, 4: 22 } }, { moves: 23, specials: 4 }, { moves: 24, score: 3800, colors: { 0: 20 } },
-        { moves: 22, colors: { 1: 28, 5: 24 } }, { moves: 23, specials: 4, colors: { 2: 18 } }, { moves: 22, score: 4500 },
-        { moves: 24, colors: { 4: 30, 0: 25 } }, { moves: 25, score: 4200, specials: 3 }, { moves: 24, colors: { 3: 28, 1: 28 }, specials: 2 },
-        { moves: 23, score: 5200, colors: { 5: 22 } }, { moves: 25, specials: 5, colors: { 0: 24 } }, { moves: 24, colors: { 2: 32, 4: 28 } },
-        { moves: 25, score: 5800, specials: 3 }, { moves: 25, colors: { 1: 32, 3: 30 }, specials: 3 }, { moves: 26, score: 6500, colors: { 4: 28 } },
-        { moves: 26, specials: 6, colors: { 5: 26 } }, { moves: 26, colors: { 0: 34, 2: 34 }, specials: 3 }, { moves: 28, score: 7500, colors: { 1: 25, 4: 25 }, specials: 4 }
+      const BASE_LEVELS = [
+        {moves:18,score:1000},{moves:18,colors:{0:15}},{moves:19,colors:{1:18}},{moves:20,score:1800},{moves:20,colors:{2:20,3:15}},
+        {moves:20,specials:2},{moves:21,colors:{4:24}},{moves:20,colors:{0:18,1:18}},{moves:22,score:2800},{moves:22,specials:3},
+        {moves:22,colors:{5:25,2:20}},{moves:21,score:3400},{moves:23,colors:{3:26,4:22}},{moves:23,specials:4},{moves:24,score:3800,colors:{0:20}},
+        {moves:22,colors:{1:28,5:24}},{moves:23,specials:4,colors:{2:18}},{moves:22,score:4500},{moves:24,colors:{4:30,0:25}},{moves:25,score:4200,specials:3},
+        {moves:24,colors:{3:28,1:28},specials:2},{moves:23,score:5200,colors:{5:22}},{moves:25,specials:5,colors:{0:24}},{moves:24,colors:{2:32,4:28}},{moves:25,score:5800,specials:3},
+        {moves:25,colors:{1:32,3:30},specials:3},{moves:26,score:6500,colors:{4:28}},{moves:26,specials:6,colors:{5:26}},{moves:26,colors:{0:34,2:34},specials:3},{moves:28,score:7500,colors:{1:25,4:25},specials:4}
       ];
 
-      let save = {
-        unlocked: 1,
-        stars: {},
-        best: 0,
-        points: 0,
-        city: {},
-        lives: MAX_LIVES,
-        nextLifeAt: null,
-        muted: false,
-        vibe: true,
-        lang: 'en'
-      };
-
-      function t() {
-        return I18N[save.lang] || I18N.en;
+      function buildLevelDef(lvlNum) {
+        if (lvlNum <= 30) return { ...BASE_LEVELS[lvlNum - 1], chains: [], blocks: [] };
+        const idx = lvlNum - 31, base = BASE_LEVELS[idx % 30];
+        const chains = [], blocks = [], used = new Set();
+        for (let i = 0; i < Math.min(6, 1 + Math.floor(idx / 8)); i++) {
+          const r = 1 + ((idx * 3 + i * 2) % 6), c = 1 + ((idx * 5 + i * 3) % 6), k = `${r},${c}`;
+          if (!used.has(k)) { used.add(k); blocks.push({ r, c }); }
+        }
+        for (let i = 0; i < Math.min(8, 3 + Math.floor(idx / 6)); i++) {
+          const r = (idx + i * 2) % SIZE, c = (idx * 2 + i * 3) % SIZE, k = `${r},${c}`;
+          if (!used.has(k)) { used.add(k); chains.push({ r, c, hp: 2 }); }
+        }
+        return { moves: base.moves + 3, score: lvlNum % 3 === 0 ? (base.score || 4500) + 1200 : base.score, colors: base.colors, specials: base.specials, chains, blocks };
       }
+      const LEVELS = Array.from({ length: TOTAL_LEVELS }, (_, i) => buildLevelDef(i + 1));
+
+      let save = { unlocked:1, stars:{}, best:0, points:0, city:{}, lives:DEFAULT_MAX_LIVES, maxLives:DEFAULT_MAX_LIVES, noAds:false, dynamite:2, nextLifeAt:null, lastAdLifeAt:0, dailyStreak:0, lastDailyDay:'', muted:false, vibe:true, lang:'en', updatedAt:0 };
 
       function loadSave() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            save = { ...save, ...parsed };
-            if (typeof save.lives !== 'number') save.lives = MAX_LIVES;
-            if (typeof save.points !== 'number') save.points = 0;
-            if (!save.city || typeof save.city !== 'object') save.city = {};
-            if (!save.stars || typeof save.stars !== 'object') save.stars = {};
-            if (!save.unlocked || save.unlocked < 1) save.unlocked = 1;
-            if (!I18N[save.lang]) save.lang = 'en';
-          }
-        } catch (_) {}
+        const list = [];
+        try { const ls = localStorage.getItem(STORAGE_KEY); if (ls) list.push(JSON.parse(ls)); } catch (_) {}
+        try { if (window.name && window.name.startsWith('NEOGEMS:')) list.push(JSON.parse(window.name.slice(8))); } catch (_) {}
+        try { const p = document.cookie.split('; ').find(r => r.startsWith(COOKIE_KEY)); if (p) list.push(JSON.parse(decodeURIComponent(p.slice(COOKIE_KEY.length)))); } catch (_) {}
+        if (list.length) {
+          list.sort((a,b) => (b.unlocked||0)-(a.unlocked||0) || (b.updatedAt||0)-(a.updatedAt||0));
+          save = { ...save, ...list[0] };
+        }
+        if (!save.city || typeof save.city !== 'object') save.city = {};
+        if (!save.stars || typeof save.stars !== 'object') save.stars = {};
+        if (!save.maxLives || save.maxLives < DEFAULT_MAX_LIVES) save.maxLives = DEFAULT_MAX_LIVES;
+        if (!I18N[save.lang]) save.lang = 'en';
       }
 
       function persistSave() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-        } catch (_) {}
+        save.updatedAt = Date.now();
+        const s = JSON.stringify(save);
+        try { localStorage.setItem(STORAGE_KEY, s); } catch (_) {}
+        try { window.name = 'NEOGEMS:' + s; } catch (_) {}
+        try { document.cookie = `${COOKIE_KEY}${encodeURIComponent(s)}; Max-Age=31536000; Path=/; SameSite=Lax`; } catch (_) {}
       }
 
-      function getTotalStars() {
-        return Object.values(save.stars).reduce((acc, v) => acc + (Number(v) || 0), 0);
-      }
-
-      function getCityLevel(id) {
-        const val = save.city[id];
-        if (typeof val === 'boolean') return val ? 1 : 0;
-        return Math.max(0, Math.min(CITY_MAX_LEVEL, Number(val) || 0));
-      }
-
-      function getCityCost(up, lvl) {
-        return up.baseCost + lvl * up.step;
-      }
+      const t = () => I18N[save.lang] || I18N.en;
+      const getTotalStars = () => Object.values(save.stars).reduce((a,b)=>a+(Number(b)||0),0);
+      const getCityLevel = (id) => Math.max(0, Math.min(CITY_MAX_LEVEL, Number(save.city[id]) || (save.city[id]===true?1:0)));
+      const getCityCost = (up, lvl) => up.baseCost + lvl * up.step;
+      const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
+      const canClaimDaily = () => save.lastDailyDay !== getTodayKey();
+      const formatMmSs = (ms) => { const s = Math.max(0, Math.ceil(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+      const getAdLifeRemainingMs = () => Math.max(0, (save.lastAdLifeAt||0)+AD_LIFE_COOLDOWN_MS-Date.now());
+      const formatRegenTimer = () => (save.lives>=save.maxLives||!save.nextLifeAt) ? '' : t().lifeRegenIn(formatMmSs(save.nextLifeAt-Date.now()));
 
       function syncLivesRegen(now = Date.now()) {
         let changed = false;
-        if (save.lives >= MAX_LIVES) {
-          save.lives = MAX_LIVES;
-          if (save.nextLifeAt !== null) {
-            save.nextLifeAt = null;
-            changed = true;
-          }
-          return changed;
-        }
-        if (!save.nextLifeAt) {
-          save.nextLifeAt = now + LIFE_REGEN_MS;
-          changed = true;
-        }
-        while (save.lives < MAX_LIVES && now >= save.nextLifeAt) {
-          save.lives += 1;
-          changed = true;
-          if (save.lives < MAX_LIVES) {
-            save.nextLifeAt += LIFE_REGEN_MS;
-          } else {
-            save.nextLifeAt = null;
-          }
+        if (save.lives >= save.maxLives) { save.lives = save.maxLives; if (save.nextLifeAt!==null){save.nextLifeAt=null;changed=true;} return changed; }
+        if (!save.nextLifeAt) { save.nextLifeAt = now + LIFE_REGEN_MS; changed = true; }
+        while (save.lives < save.maxLives && now >= save.nextLifeAt) {
+          save.lives += 1; changed = true;
+          save.nextLifeAt = save.lives < save.maxLives ? save.nextLifeAt + LIFE_REGEN_MS : null;
         }
         if (changed) persistSave();
         return changed;
       }
 
-      function formatRegenTimer() {
-        if (save.lives >= MAX_LIVES || !save.nextLifeAt) return '';
-        const remMs = Math.max(0, save.nextLifeAt - Date.now());
-        const totalSec = Math.ceil(remMs / 1000);
-        const mins = Math.floor(totalSec / 60);
-        const secs = totalSec % 60;
-        return t().lifeRegenIn(`${mins}:${String(secs).padStart(2, '0')}`);
-      }
-
       const AudioFX = {
         ctx: null,
-        init() {
-          try {
-            if (!this.ctx) {
-              const AC = window.AudioContext || window.webkitAudioContext;
-              if (AC) this.ctx = new AC();
-            }
-            if (this.ctx && this.ctx.state === 'suspended') {
-              this.ctx.resume().catch(() => {});
-            }
-          } catch (_) {}
-        },
-        tone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
-          if (save.muted || !this.ctx) return;
-          try {
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, now);
-            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-            gain.gain.setValueAtTime(vol, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + dur);
-          } catch (_) {}
-        },
-        swap() { this.init(); this.tone(420, 0.07, 'triangle', 0.06, 560); },
-        invalid() { this.init(); this.tone(180, 0.14, 'sawtooth', 0.05, 110); },
-        match(c) {
-          this.init();
-          const base = 360 * Math.pow(1.12, Math.min(c - 1, 8));
-          this.tone(base, 0.15, 'sine', 0.09, base * 1.15);
-          setTimeout(() => this.tone(base * 1.25, 0.16, 'triangle', 0.055), 40);
-        },
-        blaster() {
-          this.init();
-          this.tone(680, 0.24, 'sawtooth', 0.07, 140);
-          this.tone(1200, 0.18, 'sine', 0.05, 320);
-        },
-        superBoom() {
-          this.init();
-          this.tone(140, 0.4, 'sawtooth', 0.11, 42);
-          this.tone(520, 0.34, 'triangle', 0.08, 980);
-        },
-        win() {
-          this.init();
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            setTimeout(() => this.tone(f, 0.24, 'triangle', 0.09), i * 105);
-          });
-        },
-        lose() {
-          this.init();
-          [320, 260, 200].forEach((f, i) => {
-            setTimeout(() => this.tone(f, 0.25, 'sawtooth', 0.06), i * 135);
-          });
-        }
+        init() { try { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } if (this.ctx?.state==='suspended') this.ctx.resume().catch(()=>{}); } catch(_){} },
+        tone(f,d,ty='sine',v=.08,to=null) { if (save.muted||!this.ctx) return; try { const n=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=ty; o.frequency.setValueAtTime(f,n); if(to) o.frequency.exponentialRampToValueAtTime(to,n+d); g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(.0001,n+d); o.connect(g); g.connect(this.ctx.destination); o.start(n); o.stop(n+d); } catch(_){} },
+        swap(){this.init();this.tone(420,.07,'triangle',.06,560)}, invalid(){this.init();this.tone(180,.14,'sawtooth',.05,110)},
+        match(c){this.init();this.tone(360*Math.pow(1.12,Math.min(c-1,8)),.15,'sine',.09)}, blaster(){this.init();this.tone(680,.24,'sawtooth',.07,140)},
+        superBoom(){this.init();this.tone(140,.4,'sawtooth',.11,42)}, win(){this.init();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.24,'triangle',.09),i*105))},
+        lose(){this.init();[320,260,200].forEach((f,i)=>setTimeout(()=>this.tone(f,.25,'sawtooth',.06),i*135))}
       };
+      const vibrate = (p) => { if (save.vibe && navigator.vibrate) try { navigator.vibrate(p); } catch(_){} };
+      const delay = (ms) => new Promise(r => setTimeout(r, ms));
+      const el = (id) => document.getElementById(id);
 
-      function vibrate(pattern) {
-        if (!save.vibe || !navigator.vibrate) return;
-        try { navigator.vibrate(pattern); } catch (_) {}
-      }
-
-      function onRewardedAdRequested(btnEl, onRewardEarned) {
-        let remaining = 3;
-        btnEl.disabled = true;
-        btnEl.textContent = t().watchingAd(remaining);
-
-        const timer = setInterval(() => {
-          remaining -= 1;
-          if (remaining > 0) {
-            btnEl.textContent = t().watchingAd(remaining);
-          } else {
-            clearInterval(timer);
-            btnEl.disabled = false;
-            btnEl.textContent = t().watchAd;
-            onRewardEarned();
-          }
-        }, 1000);
-      }
-
-      let nextId = 1;
-      let board = [];
-      let selected = null;
-      let busy = false;
-
-      let currentLevel = 1;
-      let levelDef = LEVELS[0];
-      let score = 0;
-      let moves = 18;
-      let combo = 0;
-      let collectedColors = {};
-      let specialsTriggered = 0;
-      let adsUsedThisLevel = 0;
-
-      const screenMenu = document.getElementById('screen-menu');
-      const screenLevels = document.getElementById('screen-levels');
-      const screenCity = document.getElementById('screen-city');
-      const screenGame = document.getElementById('screen-game');
-
-      const menuBest = document.getElementById('menu-best');
-      const menuHearts = document.getElementById('menu-hearts');
-      const menuLifeTimer = document.getElementById('menu-life-timer');
-      const menuStars = document.getElementById('menu-stars');
-      const menuCityPts = document.getElementById('menu-city-pts');
-      const btnMenuPlay = document.getElementById('btn-menu-play');
-      const btnMenuLevels = document.getElementById('btn-menu-levels');
-      const btnMenuCity = document.getElementById('btn-menu-city');
-      const btnToggleSound = document.getElementById('btn-toggle-sound');
-      const iconSound = document.getElementById('icon-sound');
-      const labelSound = document.getElementById('label-sound');
-      const btnToggleVibe = document.getElementById('btn-toggle-vibe');
-      const iconVibe = document.getElementById('icon-vibe');
-      const labelVibe = document.getElementById('label-vibe');
-
-      const btnLangMenu = document.getElementById('btn-lang-menu');
-      const btnLangLevels = document.getElementById('btn-lang-levels');
-      const btnLangCity = document.getElementById('btn-lang-city');
-      const btnLangGame = document.getElementById('btn-lang-game');
-      const langLabelMenu = document.getElementById('lang-label-menu');
-      const langLabelLevels = document.getElementById('lang-label-levels');
-      const langLabelCity = document.getElementById('lang-label-city');
-      const langLabelGame = document.getElementById('lang-label-game');
-
-      const btnLevelsBack = document.getElementById('btn-levels-back');
-      const levelsGrid = document.getElementById('levels-grid');
-      const levelsStarsTotal = document.getElementById('levels-stars-total');
-
-      const btnCityBack = document.getElementById('btn-city-back');
-      const cityPtsVal = document.getElementById('city-pts-val');
-      const cityBuiltCount = document.getElementById('city-built-count');
-      const cityUpgradesList = document.getElementById('city-upgrades-list');
-
-      const btnGameMenu = document.getElementById('btn-game-menu');
-      const btnGameSound = document.getElementById('btn-game-sound');
-      const btnGameRestart = document.getElementById('btn-game-restart');
-      const uiLevel = document.getElementById('ui-level');
-      const uiHearts = document.getElementById('ui-hearts');
-      const uiLifeTimer = document.getElementById('ui-life-timer');
-      const uiScore = document.getElementById('ui-score');
-      const uiMoves = document.getElementById('ui-moves');
-      const uiObjectives = document.getElementById('ui-objectives');
-      const uiCombo = document.getElementById('ui-combo');
-      const uiProgress = document.getElementById('ui-progress');
-
-      const boardShell = document.getElementById('board-shell');
-      const boardEl = document.getElementById('board');
-      const fxLayer = document.getElementById('fx-layer');
-      const shuffleToast = document.getElementById('shuffle-toast');
-
-      const modalBriefing = document.getElementById('modal-briefing');
-      const briefingLevelNum = document.getElementById('briefing-level-num');
-      const briefingMovesInfo = document.getElementById('briefing-moves-info');
-      const briefingObjectives = document.getElementById('briefing-objectives');
-      const btnBriefingStart = document.getElementById('btn-briefing-start');
-
-      const modalAd = document.getElementById('modal-ad');
-      const adRemainingBadge = document.getElementById('ad-remaining-badge');
-      const adModalDesc = document.getElementById('ad-modal-desc');
-      const btnWatchAd = document.getElementById('btn-watch-ad');
-      const btnAdGiveUp = document.getElementById('btn-ad-giveup');
-
-      const modalResult = document.getElementById('modal-result');
-      const resultIcon = document.getElementById('result-icon');
-      const resultTitle = document.getElementById('result-title');
-      const resultStars = document.getElementById('result-stars');
-      const resultDesc = document.getElementById('result-desc');
-      const resultScore = document.getElementById('result-score');
-      const resultBonus = document.getElementById('result-bonus');
-      const resultPrimaryBtn = document.getElementById('result-primary-btn');
-      const resultMenuBtn = document.getElementById('result-menu-btn');
-      const footerHintLeft = document.getElementById('footer-hint-left');
-
-      const delay = (ms) => new Promise(res => setTimeout(res, ms));
-
-      function applyLanguage() {
-        const dict = t();
-        document.documentElement.lang = save.lang;
-
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-          const key = el.dataset.i18n;
-          if (typeof dict[key] === 'string') el.textContent = dict[key];
-        });
-
-        langLabelMenu.textContent = dict.code;
-        langLabelLevels.textContent = dict.code;
-        langLabelCity.textContent = dict.code;
-        langLabelGame.textContent = dict.code;
-
-        adModalDesc.innerHTML = dict.adModalDesc;
-        if (!btnWatchAd.disabled) btnWatchAd.textContent = dict.watchAd;
-        btnBriefingStart.textContent = dict.briefingStart;
-        footerHintLeft.innerHTML = dict.footerHintLeft;
-
-        updateSettingsUI();
-        updateMenuUI();
-        if (!screenLevels.classList.contains('hidden')) renderLevelsGrid();
-        if (!screenCity.classList.contains('hidden')) renderCityScreen();
-        if (!screenGame.classList.contains('hidden')) {
-          updateHUD();
-          if (!modalBriefing.classList.contains('hidden')) renderBriefingModal();
-        }
-      }
-
-      function cycleLanguage() {
-        const idx = LANG_ORDER.indexOf(save.lang);
-        save.lang = LANG_ORDER[(idx + 1) % LANG_ORDER.length];
-        persistSave();
-        applyLanguage();
-        AudioFX.swap();
-      }
+      let nextId=1, board=[], blockGrid=[], chainGrid=[], selected=null, busy=false, dynamiteArmed=false;
+      let currentLevel=1, levelDef=LEVELS[0], score=0, moves=18, combo=0, collectedColors={}, specialsTriggered=0, adsUsedThisLevel=0;
+      const boardShell=el('board-shell'), boardEl=el('board'), obstacleLayer=el('obstacle-layer'), fxLayer=el('fx-layer');
+      const modalBriefing=el('modal-briefing'), modalAd=el('modal-ad'), modalResult=el('modal-result'), modalDaily=el('modal-daily');
 
       function showScreen(name) {
-        screenMenu.classList.add('hidden');
-        screenLevels.classList.add('hidden');
-        screenCity.classList.add('hidden');
-        screenGame.classList.add('hidden');
-
-        if (name === 'menu') {
-          updateMenuUI();
-          screenMenu.classList.remove('hidden');
-        } else if (name === 'levels') {
-          renderLevelsGrid();
-          screenLevels.classList.remove('hidden');
-        } else if (name === 'city') {
-          renderCityScreen();
-          screenCity.classList.remove('hidden');
-        } else if (name === 'game') {
-          screenGame.classList.remove('hidden');
-        }
+        ['menu','levels','city','shop','settings','game'].forEach(s=>el(`screen-${s}`).classList.add('hidden'));
+        el(`screen-${name}`).classList.remove('hidden');
+        if (name==='menu') updateMenuUI();
+        if (name==='levels') renderLevelsGrid();
+        if (name==='city') renderCityScreen();
+        if (name==='shop') renderShopScreen();
+        if (name==='settings') updateSettingsUI();
       }
-
-      function renderHearts(el) {
-        el.textContent = '❤️'.repeat(Math.max(0, save.lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - save.lives));
+      function renderHearts(target) { target.textContent = '❤️'.repeat(Math.max(0,save.lives)) + '🖤'.repeat(Math.max(0,save.maxLives-save.lives)); }
+      function updateAdLifeButtons() {
+        const remMs = getAdLifeRemainingMs(), disabled = remMs>0 || save.lives>=save.maxLives;
+        el('ad-life-timer-menu').textContent = remMs>0 ? formatMmSs(remMs) : '';
+        ['btn-ad-life-menu','btn-ad-life-levels','btn-ad-life-game'].forEach(id => { const b=el(id); if(b){b.disabled=disabled;b.classList.toggle('opacity-50',disabled);} });
       }
-
-      function updateLifeTimersUI() {
-        const txt = formatRegenTimer();
-        menuLifeTimer.textContent = txt;
-        uiLifeTimer.textContent = txt;
+      function handleAdForLife() {
+        if (save.lives>=save.maxLives || getAdLifeRemainingMs()>0) return;
+        save.lives = Math.min(save.maxLives, save.lives+1); save.lastAdLifeAt = Date.now();
+        if (save.lives>=save.maxLives) save.nextLifeAt = null;
+        persistSave(); AudioFX.win(); updateMenuUI(); updateHUD();
       }
-
       function updateSettingsUI() {
-        const dict = t();
-        iconSound.textContent = save.muted ? '🔇' : '🔊';
-        labelSound.textContent = save.muted ? dict.off : dict.on;
-        btnGameSound.textContent = save.muted ? '🔇' : '🔊';
-        iconVibe.textContent = save.vibe ? '📳' : '📴';
-        labelVibe.textContent = save.vibe ? dict.on : dict.off;
+        const d = t();
+        el('icon-sound').textContent = save.muted?'🔇':'🔊'; el('label-sound').textContent = save.muted?d.off:d.on;
+        el('icon-vibe').textContent = save.vibe?'📳':'📴'; el('label-vibe').textContent = save.vibe?d.on:d.off;
+        el('settings-lang-val').textContent = d.code;
       }
-
       function updateMenuUI() {
         syncLivesRegen();
-        menuBest.textContent = save.best;
-        renderHearts(menuHearts);
-        updateLifeTimersUI();
-        menuStars.textContent = getTotalStars();
-        menuCityPts.textContent = save.points;
-        const nextLvl = Math.min(TOTAL_LEVELS, save.unlocked);
-        btnMenuPlay.textContent = t().playLevel(nextLvl);
-        updateSettingsUI();
+        el('menu-best').textContent = save.best; renderHearts(el('menu-hearts'));
+        el('menu-life-timer').textContent = formatRegenTimer(); el('menu-stars').textContent = getTotalStars();
+        el('menu-city-pts').textContent = save.points; el('menu-dynamite-count').textContent = `• 🧨 ${save.dynamite}`;
+        el('daily-badge').textContent = canClaimDaily()?'!':'✓';
+        el('btn-menu-play').textContent = t().playLevel(Math.min(TOTAL_LEVELS, save.unlocked));
+        updateAdLifeButtons();
       }
-
-      function renderCityVisuals() {
-        let totalLevelsBuilt = 0;
-        for (const up of CITY_UPGRADES) {
-          const lvl = getCityLevel(up.id);
-          totalLevelsBuilt += lvl;
-          const el = document.getElementById(up.elId);
-          if (!el) continue;
-          if (up.id === 'holo') {
-            el.classList.toggle('hidden', lvl === 0);
-          } else {
-            el.classList.toggle('opacity-40', lvl === 0);
-            el.classList.toggle('border-sky-400/70', lvl > 0);
-            el.classList.toggle('shadow-[0_0_16px_rgba(56,189,248,0.35)]', lvl > 0);
-          }
-        }
-        cityBuiltCount.textContent = totalLevelsBuilt;
-      }
-
       function renderCityScreen() {
-        const dict = t();
-        cityPtsVal.textContent = save.points;
-        renderCityVisuals();
-        cityUpgradesList.innerHTML = '';
-
+        const d = t(); el('city-pts-val').textContent = save.points;
+        let total = 0;
         for (const up of CITY_UPGRADES) {
-          const lvl = getCityLevel(up.id);
-          const isMax = lvl >= CITY_MAX_LEVEL;
-          const cost = getCityCost(up, lvl);
-          const canBuy = !isMax && save.points >= cost;
-          const title = up.name[save.lang] || up.name.en;
-          const perk = up.perk[save.lang] || up.perk.en;
-
+          const lvl = getCityLevel(up.id); total += lvl;
+          const node = el(up.elId); if (!node) continue;
+          if (up.id==='holo') node.classList.toggle('hidden', lvl===0);
+          else { node.classList.toggle('opacity-40', lvl===0); node.classList.toggle('border-sky-400/70', lvl>0); }
+        }
+        el('city-built-count').textContent = total;
+        const list = el('city-upgrades-list'); list.innerHTML = '';
+        for (const up of CITY_UPGRADES) {
+          const lvl = getCityLevel(up.id), isMax = lvl>=CITY_MAX_LEVEL, cost = getCityCost(up, lvl), canBuy = !isMax && save.points>=cost;
           const row = document.createElement('div');
-          row.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 border ${isMax ? 'border-emerald-400/40' : 'border-slate-700/60'}`;
+          row.className = `glass rounded-2xl p-3 flex items-center justify-between gap-3 border ${isMax?'border-emerald-400/40':'border-slate-700/60'}`;
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-slate-900/90 flex items-center justify-center text-xl shrink-0">${up.icon}</div>
               <div class="min-w-0">
-                <div class="text-sm font-black text-white truncate">${title} <span class="text-sky-300 text-xs">Lv.${lvl}/${CITY_MAX_LEVEL}</span></div>
-                <div class="text-[11px] font-semibold text-slate-400 truncate">${perk}${isMax ? '' : ` • <span class="text-amber-300 font-bold">${cost}</span>`}</div>
+                <div class="text-sm font-black text-white truncate">${up.name[save.lang]||up.name.en} <span class="text-sky-300 text-xs">Lv.${lvl}/${CITY_MAX_LEVEL}</span></div>
+                <div class="text-[11px] font-semibold text-slate-300 leading-snug">${(up.desc[save.lang]||up.desc.en)(lvl)}</div>
+                ${isMax?'':`<div class="text-[10px] font-bold text-amber-300 mt-0.5">${d.cityPts}: ${cost}</div>`}
               </div>
             </div>
-            <button type="button" class="btn-tap px-3 py-2 rounded-xl text-xs font-black shrink-0 ${
-              isMax
-                ? 'bg-emerald-500/20 text-emerald-300 cursor-default'
-                : canBuy
-                  ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-            }" ${isMax || !canBuy ? 'disabled' : ''}>
-              ${isMax ? dict.maxLevel : dict.upgradeBtn}
-            </button>
-          `;
-
-          const btn = row.querySelector('button');
-          if (canBuy) {
-            btn.addEventListener('click', () => {
-              save.points -= cost;
-              save.city[up.id] = lvl + 1;
-              persistSave();
-              AudioFX.win();
-              vibrate([25, 30, 45]);
-              renderCityScreen();
-              updateMenuUI();
-            });
-          }
-          cityUpgradesList.appendChild(row);
+            <button type="button" class="btn-tap px-3 py-2 rounded-xl text-xs font-black shrink-0 ${isMax?'bg-emerald-500/20 text-emerald-300':canBuy?'bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950':'bg-slate-800 text-slate-500'}" ${isMax||!canBuy?'disabled':''}>${isMax?d.maxLevel:d.upgradeBtn}</button>`;
+          if (canBuy) row.querySelector('button').addEventListener('click', ()=>{ save.points-=cost; save.city[up.id]=lvl+1; persistSave(); AudioFX.win(); renderCityScreen(); updateMenuUI(); });
+          list.appendChild(row);
         }
       }
-
+      function renderShopScreen() {
+        const d = t(); el('shop-dynamite').textContent = save.dynamite;
+        const nb = el('btn-buy-noads'); nb.disabled = save.noAds; nb.textContent = save.noAds?d.purchased:'$4.99';
+        const mb = el('btn-buy-maxlives'); mb.disabled = save.maxLives>=EXPANDED_MAX_LIVES; mb.textContent = save.maxLives>=EXPANDED_MAX_LIVES?d.purchased:'$2.99';
+      }
       function renderLevelsGrid() {
-        levelsStarsTotal.textContent = getTotalStars();
-        levelsGrid.innerHTML = '';
-
-        for (let i = 1; i <= TOTAL_LEVELS; i++) {
-          const unlocked = i <= save.unlocked;
-          const isCurrent = i === save.unlocked;
-          const earned = save.stars[i] || 0;
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `btn-tap rounded-2xl p-2 flex flex-col items-center justify-center aspect-square border text-center transition-colors ${
-            isCurrent
-              ? 'bg-gradient-to-br from-pink-500/30 via-amber-400/20 to-sky-400/30 border-sky-300 shadow-lg shadow-sky-500/20'
-              : unlocked
-                ? 'glass border-slate-600/40 hover:border-sky-400/60'
-                : 'bg-slate-900/50 border-slate-800/80 opacity-50 cursor-not-allowed'
-          }`;
-
-          if (unlocked) {
-            const starsStr = '★'.repeat(earned) + '☆'.repeat(3 - earned);
-            btn.innerHTML = `
-              <span class="text-base font-black leading-none ${isCurrent ? 'text-white' : 'text-slate-100'}">${i}</span>
-              <span class="text-[9px] mt-1 tracking-tighter ${earned > 0 ? 'text-amber-300' : 'text-slate-500'}">${starsStr}</span>
-            `;
-            btn.addEventListener('click', () => {
-              AudioFX.init();
-              startLevel(i);
-            });
-          } else {
-            btn.disabled = true;
-            btn.innerHTML = `<span class="text-sm text-slate-500">🔒</span><span class="text-[9px] font-bold text-slate-600 mt-0.5">${i}</span>`;
-          }
-
-          levelsGrid.appendChild(btn);
+        el('levels-stars-total').textContent = getTotalStars();
+        const grid = el('levels-grid'); grid.innerHTML = '';
+        for (let i=1;i<=TOTAL_LEVELS;i++) {
+          const unlocked=i<=save.unlocked, isCur=i===save.unlocked, earned=save.stars[i]||0;
+          const btn=document.createElement('button'); btn.type='button';
+          btn.className=`btn-tap rounded-2xl p-2 flex flex-col items-center justify-center aspect-square border text-center ${isCur?'bg-gradient-to-br from-pink-500/30 via-amber-400/20 to-sky-400/30 border-sky-300':unlocked?'glass border-slate-600/40':'bg-slate-900/50 border-slate-800/80 opacity-50 cursor-not-allowed'}`;
+          if (unlocked) { btn.innerHTML=`<span class="text-base font-black leading-none">${i}</span><span class="text-[9px] mt-1 ${earned?'text-amber-300':'text-slate-500'}">${'★'.repeat(earned)+'☆'.repeat(3-earned)}</span>`; btn.addEventListener('click',()=>{AudioFX.init();startLevel(i);}); }
+          else { btn.disabled=true; btn.innerHTML=`<span class="text-sm text-slate-500">🔒</span><span class="text-[9px] font-bold text-slate-600 mt-0.5">${i}</span>`; }
+          grid.appendChild(btn);
         }
       }
-
+      function renderObstacles() {
+        obstacleLayer.innerHTML = '';
+        for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) {
+          if (chainGrid[r][c]>0) { const ch=document.createElement('div'); ch.className='chain-cell'; ch.style.transform=`translate(${c*100}%,${r*100}%)`; ch.innerHTML=`<div class="chain-inner"><span class="chain-badge">${chainGrid[r][c]}</span></div>`; obstacleLayer.appendChild(ch); }
+          if (blockGrid[r][c]) { const bl=document.createElement('div'); bl.className='block-cell'; bl.style.transform=`translate(${c*100}%,${r*100}%)`; bl.innerHTML=`<div class="block-inner">🧱</div>`; obstacleLayer.appendChild(bl); }
+        }
+      }
+      function countRemainingChains() { let s=0; for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) s+=chainGrid[r][c]||0; return s; }
       function renderBriefingModal() {
-        const dict = t();
-        briefingLevelNum.textContent = currentLevel;
-        briefingMovesInfo.textContent = dict.briefingMoves(levelDef.moves);
-        btnBriefingStart.textContent = dict.briefingStart;
-
-        const chips = [];
-        if (levelDef.score) {
-          chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-amber-400/40 text-amber-300"><span>★</span><span>${levelDef.score}</span></div>`);
-        }
-        if (levelDef.colors) {
-          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
-            const c = Number(colorIdx);
-            chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700/70 text-white"><span class="w-4 h-4 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span><span>${req}</span></div>`);
-          }
-        }
-        if (levelDef.specials) {
-          chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-sky-400/40 text-sky-300"><span>⚡</span><span>${dict.briefingSpecials(levelDef.specials)}</span></div>`);
-        }
-        briefingObjectives.innerHTML = chips.join('');
+        const d=t(); el('briefing-level-num').textContent=currentLevel; el('briefing-moves-info').textContent=d.briefingMoves(levelDef.moves); el('btn-briefing-start').textContent=d.briefingStart;
+        const chips=[];
+        if (levelDef.score) chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-amber-400/40 text-amber-300">★ ${levelDef.score}</div>`);
+        if (levelDef.colors) for (const [ci,req] of Object.entries(levelDef.colors)) { const c=Number(ci); chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-slate-700 text-white"><span class="w-4 h-4 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>${req}</div>`); }
+        if (levelDef.specials) chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-sky-400/40 text-sky-300">⚡ ${d.briefingSpecials(levelDef.specials)}</div>`);
+        const rc=countRemainingChains(); if(rc>0) chips.push(`<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/40 text-amber-200">⛓️ ${d.briefingChains(rc)}</div>`);
+        el('briefing-objectives').innerHTML=chips.join('');
       }
-
       function computeOverallProgress() {
-        const parts = [];
-        if (levelDef.score) parts.push(Math.min(1, score / levelDef.score));
-        if (levelDef.colors) {
-          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
-            parts.push(Math.min(1, (collectedColors[colorIdx] || 0) / req));
-          }
-        }
-        if (levelDef.specials) parts.push(Math.min(1, specialsTriggered / levelDef.specials));
-        if (parts.length === 0) return 0;
-        return Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100);
+        const p=[];
+        if (levelDef.score) p.push(Math.min(1,score/levelDef.score));
+        if (levelDef.colors) for (const [ci,req] of Object.entries(levelDef.colors)) p.push(Math.min(1,(collectedColors[ci]||0)/req));
+        if (levelDef.specials) p.push(Math.min(1,specialsTriggered/levelDef.specials));
+        const ic=(levelDef.chains||[]).reduce((a,b)=>a+b.hp,0); if(ic>0) p.push(Math.min(1,(ic-countRemainingChains())/ic));
+        return p.length?Math.round((p.reduce((a,b)=>a+b,0)/p.length)*100):0;
       }
-
       function areObjectivesMet() {
-        if (levelDef.score && score < levelDef.score) return false;
-        if (levelDef.colors) {
-          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
-            if ((collectedColors[colorIdx] || 0) < req) return false;
-          }
-        }
-        if (levelDef.specials && specialsTriggered < levelDef.specials) return false;
+        if (levelDef.score && score<levelDef.score) return false;
+        if (levelDef.colors) for (const [ci,req] of Object.entries(levelDef.colors)) if((collectedColors[ci]||0)<req) return false;
+        if (levelDef.specials && specialsTriggered<levelDef.specials) return false;
+        if (countRemainingChains()>0) return false;
         return true;
       }
-
       function updateHUD() {
-        syncLivesRegen();
-        uiLevel.textContent = currentLevel;
-        renderHearts(uiHearts);
-        updateLifeTimersUI();
-        uiScore.textContent = score;
-        uiMoves.textContent = moves;
-        uiMoves.className = `text-xl font-black leading-tight ${moves <= 3 ? 'text-rose-400 animate-pulse' : 'text-white'}`;
-
-        const chips = [];
-        if (levelDef.score) {
-          const done = score >= levelDef.score;
-          chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-amber-300'}"><span>${done ? '✓' : '★'}</span><span>${score}/${levelDef.score}</span></div>`);
-        }
-        if (levelDef.colors) {
-          for (const [colorIdx, req] of Object.entries(levelDef.colors)) {
-            const c = Number(colorIdx);
-            const cur = Math.min(req, collectedColors[c] || 0);
-            const done = cur >= req;
-            chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-white'}"><span class="w-3.5 h-3.5 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span><span>${done ? '✓' : `${cur}/${req}`}</span></div>`);
-          }
-        }
-        if (levelDef.specials) {
-          const cur = Math.min(levelDef.specials, specialsTriggered);
-          const done = cur >= levelDef.specials;
-          chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-slate-900/80 border-slate-700/60 text-sky-300'}"><span>⚡</span><span>${done ? '✓' : `${cur}/${levelDef.specials}`}</span></div>`);
-        }
-        uiObjectives.innerHTML = chips.join('');
-        uiProgress.style.width = `${computeOverallProgress()}%`;
-
-        if (combo > 1) {
-          uiCombo.textContent = `×${combo}`;
-          uiCombo.style.opacity = '1';
-        } else {
-          uiCombo.style.opacity = '0';
-        }
-
-        if (score > save.best) {
-          save.best = score;
-          persistSave();
-        }
+        syncLivesRegen(); el('ui-level').textContent=currentLevel; renderHearts(el('ui-hearts'));
+        el('ui-life-timer').textContent=formatRegenTimer(); el('ui-score').textContent=score;
+        el('ui-moves').textContent=moves; el('ui-moves').className=`text-xl font-black leading-tight ${moves<=3?'text-rose-400 animate-pulse':'text-white'}`;
+        el('game-dynamite-count').textContent=save.dynamite; updateAdLifeButtons();
+        const chips=[];
+        if (levelDef.score) { const d=score>=levelDef.score; chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${d?'bg-emerald-500/20 border-emerald-400/50 text-emerald-300':'bg-slate-900/80 border-slate-700/60 text-amber-300'}">${d?'✓':`★ ${score}/${levelDef.score}`}</div>`); }
+        if (levelDef.colors) for (const [ci,req] of Object.entries(levelDef.colors)) { const c=Number(ci), cur=Math.min(req,collectedColors[c]||0), d=cur>=req; chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${d?'bg-emerald-500/20 border-emerald-400/50 text-emerald-300':'bg-slate-900/80 border-slate-700/60 text-white'}"><span class="w-3.5 h-3.5 rounded inline-flex items-center justify-center gem-${c}">${GEM_SVGS[c]}</span>${d?'✓':`${cur}/${req}`}</div>`); }
+        if (levelDef.specials) { const cur=Math.min(levelDef.specials,specialsTriggered), d=cur>=levelDef.specials; chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${d?'bg-emerald-500/20 border-emerald-400/50 text-emerald-300':'bg-slate-900/80 border-slate-700/60 text-sky-300'}">⚡ ${d?'✓':`${cur}/${levelDef.specials}`}</div>`); }
+        const rc=countRemainingChains(); if((levelDef.chains||[]).length>0) chips.push(`<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${rc===0?'bg-emerald-500/20 border-emerald-400/50 text-emerald-300':'bg-slate-900/80 border-slate-700/60 text-amber-200'}">⛓️ ${rc===0?'✓':rc}</div>`);
+        el('ui-objectives').innerHTML=chips.join(''); el('ui-progress').style.width=`${computeOverallProgress()}%`;
+        el('ui-combo').textContent=combo>1?`×${combo}`:''; el('ui-combo').style.opacity=combo>1?'1':'0';
+        if (score>save.best){save.best=score;persistSave();}
       }
-
-      function buildGemInnerHTML(gem) {
-        if (gem.special === 'super') {
-          return `<div class="gem-inner super-gem">${SUPER_SVG}</div>`;
-        }
-        const spClass = gem.special === 'h' ? 'special-h' : gem.special === 'v' ? 'special-v' : '';
-        const badge = gem.special === 'h' ? `<span class="special-badge">↔</span>` : gem.special === 'v' ? `<span class="special-badge">↕</span>` : '';
-        return `<div class="gem-inner gem-${gem.color} ${spClass}">${GEM_SVGS[gem.color]}${badge}</div>`;
+      function buildGemInnerHTML(g) {
+        if (g.special==='super') return `<div class="gem-inner super-gem">${SUPER_SVG}</div>`;
+        return `<div class="gem-inner gem-${g.color} ${g.special==='h'?'special-h':g.special==='v'?'special-v':''}">${GEM_SVGS[g.color]}${g.special==='h'?'<span class="special-badge">↔</span>':g.special==='v'?'<span class="special-badge">↕</span>':''}</div>`;
       }
-
-      function positionGemEl(el, r, c) {
-        el.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+      const positionGemEl=(n,r,c)=>{n.style.transform=`translate(${c*100}%,${r*100}%)`;};
+      function makeGem(r,c,color,special=null,sr=r) {
+        const g={id:nextId++,color,special,r:sr,c,el:null}, n=document.createElement('div');
+        n.className='gem-tile'; n.innerHTML=buildGemInnerHTML(g); positionGemEl(n,sr,c);
+        boardEl.appendChild(n); g.el=n; g.r=r; requestAnimationFrame(()=>positionGemEl(n,r,c)); return g;
       }
-
-      function createGemElement(gem) {
-        const el = document.createElement('div');
-        el.className = 'gem-tile';
-        el.dataset.id = gem.id;
-        el.innerHTML = buildGemInnerHTML(gem);
-        positionGemEl(el, gem.r, gem.c);
-        boardEl.appendChild(el);
-        gem.el = el;
-      }
-
-      function refreshGemElement(gem) {
-        if (!gem || !gem.el) return;
-        gem.el.innerHTML = buildGemInnerHTML(gem);
-      }
-
-      function makeGem(r, c, color, special = null, startRow = r) {
-        const gem = { id: nextId++, color, special, r: startRow, c, el: null };
-        createGemElement(gem);
-        gem.r = r;
-        requestAnimationFrame(() => positionGemEl(gem.el, r, c));
-        return gem;
-      }
-
-      function randomColor() {
-        return Math.floor(Math.random() * GEM_TYPES);
-      }
-
+      const randomColor=()=>Math.floor(Math.random()*GEM_TYPES);
       function initBoard() {
-        boardEl.innerHTML = '';
-        board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-        selected = null;
-        combo = 0;
-
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            let color;
-            do {
-              color = randomColor();
-            } while (
-              (c >= 2 && board[r][c - 1].color === color && board[r][c - 2].color === color) ||
-              (r >= 2 && board[r - 1][c].color === color && board[r - 2][c].color === color)
-            );
-            board[r][c] = makeGem(r, c, color, null, r - 2);
-          }
+        boardEl.innerHTML=''; board=Array.from({length:SIZE},()=>Array(SIZE).fill(null));
+        blockGrid=Array.from({length:SIZE},()=>Array(SIZE).fill(false)); chainGrid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+        selected=null; combo=0; dynamiteArmed=false; boardShell.classList.remove('dynamite-armed');
+        for (const b of (levelDef.blocks||[])) blockGrid[b.r][b.c]=true;
+        for (const ch of (levelDef.chains||[])) chainGrid[ch.r][ch.c]=ch.hp;
+        renderObstacles();
+        for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) {
+          if (blockGrid[r][c]) continue;
+          let color; do { color=randomColor(); } while ((c>=2&&board[r][c-1]?.color===color&&board[r][c-2]?.color===color)||(r>=2&&board[r-1][c]?.color===color&&board[r-2][c]?.color===color));
+          board[r][c]=makeGem(r,c,color,null,r-2);
         }
-        ensurePlayableMove();
         updateHUD();
       }
-
-      function startLevel(lvl, options = {}) {
-        const { skipBriefing = false } = options;
-        currentLevel = Math.max(1, Math.min(TOTAL_LEVELS, lvl));
-        levelDef = LEVELS[currentLevel - 1];
-        moves = levelDef.moves;
-        score = 0;
-        collectedColors = {};
-        specialsTriggered = 0;
-        adsUsedThisLevel = 0;
-
-        modalAd.classList.add('hidden');
-        modalResult.classList.add('hidden');
-        showScreen('game');
-        initBoard();
-
-        if (skipBriefing) {
-          modalBriefing.classList.add('hidden');
-          busy = false;
-        } else {
-          busy = true;
-          renderBriefingModal();
-          modalBriefing.classList.remove('hidden');
-        }
+      function startLevel(lvl,{skipBriefing=false}={}) {
+        currentLevel=Math.max(1,Math.min(TOTAL_LEVELS,lvl)); levelDef=LEVELS[currentLevel-1];
+        moves=levelDef.moves; score=0; collectedColors={}; specialsTriggered=0; adsUsedThisLevel=0;
+        const droneBonus = Math.floor(getCityLevel('drone') / 3);
+        if (droneBonus>0 && save.dynamite<droneBonus) { save.dynamite=droneBonus; persistSave(); }
+        modalAd.classList.add('hidden'); modalResult.classList.add('hidden'); showScreen('game'); initBoard();
+        if (skipBriefing) { modalBriefing.classList.add('hidden'); busy=false; } else { busy=true; renderBriefingModal(); modalBriefing.classList.remove('hidden'); }
       }
-
-      function shakeBoard() {
-        boardShell.classList.remove('shake');
-        void boardShell.offsetWidth;
-        boardShell.classList.add('shake');
+      const shakeBoard=()=>{boardShell.classList.remove('shake');void boardShell.offsetWidth;boardShell.classList.add('shake');};
+      function spawnParticles(r,c,col,cnt=5) {
+        const br=boardEl.getBoundingClientRect(), sr=boardShell.getBoundingClientRect();
+        const cx=(br.left-sr.left)+(c+.5)*(br.width/SIZE), cy=(br.top-sr.top)+(r+.5)*(br.height/SIZE);
+        for(let i=0;i<cnt;i++){ const p=document.createElement('div'); p.className='particle'; p.style.left=`${cx}px`; p.style.top=`${cy}px`; p.style.background=col; const a=(Math.PI*2*i)/cnt,d=24+Math.random()*28; p.style.setProperty('--dx',`${Math.cos(a)*d}px`); p.style.setProperty('--dy',`${Math.sin(a)*d}px`); fxLayer.appendChild(p); setTimeout(()=>p.remove(),550); }
       }
-
-      function spawnParticles(r, c, colorHex, count = 7) {
-        const rect = boardEl.getBoundingClientRect();
-        const shellRect = boardShell.getBoundingClientRect();
-        const cx = (rect.left - shellRect.left) + (c + 0.5) * (rect.width / SIZE);
-        const cy = (rect.top - shellRect.top) + (r + 0.5) * (rect.height / SIZE);
-
-        for (let i = 0; i < count; i++) {
-          const p = document.createElement('div');
-          p.className = 'particle';
-          p.style.left = `${cx}px`;
-          p.style.top = `${cy}px`;
-          p.style.background = colorHex;
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-          const dist = 22 + Math.random() * 34;
-          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-          fxLayer.appendChild(p);
-          setTimeout(() => p.remove(), 550);
-        }
+      function spawnBeam(r,c,dir) {
+        const br=boardEl.getBoundingClientRect(), sr=boardShell.getBoundingClientRect(), b=document.createElement('div'); b.className='laser-beam';
+        if(dir==='h'){b.style.left=`${br.left-sr.left}px`;b.style.top=`${(br.top-sr.top)+(r+.35)*(br.height/SIZE)}px`;b.style.width=`${br.width}px`;b.style.height=`${(br.height/SIZE)*.3}px`;}
+        else{b.style.top=`${br.top-sr.top}px`;b.style.left=`${(br.left-sr.left)+(c+.35)*(br.width/SIZE)}px`;b.style.height=`${br.height}px`;b.style.width=`${(br.width/SIZE)*.3}px`;}
+        fxLayer.appendChild(b); setTimeout(()=>b.remove(),360);
       }
-
-      function spawnBeam(r, c, dir) {
-        const rect = boardEl.getBoundingClientRect();
-        const shellRect = boardShell.getBoundingClientRect();
-        const beam = document.createElement('div');
-        beam.className = 'laser-beam';
-
-        if (dir === 'h') {
-          beam.style.left = `${rect.left - shellRect.left}px`;
-          beam.style.top = `${(rect.top - shellRect.top) + (r + 0.35) * (rect.height / SIZE)}px`;
-          beam.style.width = `${rect.width}px`;
-          beam.style.height = `${(rect.height / SIZE) * 0.3}px`;
-        } else {
-          beam.style.top = `${rect.top - shellRect.top}px`;
-          beam.style.left = `${(rect.left - shellRect.left) + (c + 0.35) * (rect.width / SIZE)}px`;
-          beam.style.height = `${rect.height}px`;
-          beam.style.width = `${(rect.width / SIZE) * 0.3}px`;
-        }
-        fxLayer.appendChild(beam);
-        setTimeout(() => beam.remove(), 360);
+      function spawnFloatingScore(r,c,txt,col='#fbbf24') {
+        const br=boardEl.getBoundingClientRect(), sr=boardShell.getBoundingClientRect(), n=document.createElement('div');
+        n.className='float-score'; n.textContent=txt; n.style.color=col;
+        n.style.left=`${(br.left-sr.left)+(c+.5)*(br.width/SIZE)}px`; n.style.top=`${(br.top-sr.top)+(r+.4)*(br.height/SIZE)}px`;
+        fxLayer.appendChild(n); setTimeout(()=>n.remove(),880);
       }
-
-      function spawnFloatingScore(r, c, text, color = '#fbbf24') {
-        const rect = boardEl.getBoundingClientRect();
-        const shellRect = boardShell.getBoundingClientRect();
-        const el = document.createElement('div');
-        el.className = 'float-score';
-        el.textContent = text;
-        el.style.color = color;
-        el.style.left = `${(rect.left - shellRect.left) + (c + 0.5) * (rect.width / SIZE)}px`;
-        el.style.top = `${(rect.top - shellRect.top) + (r + 0.4) * (rect.height / SIZE)}px`;
-        fxLayer.appendChild(el);
-        setTimeout(() => el.remove(), 880);
-      }
-
       function findMatches() {
-        const hRuns = [];
-        const vRuns = [];
-
-        for (let r = 0; r < SIZE; r++) {
-          let c = 0;
-          while (c < SIZE) {
-            const g = board[r][c];
-            if (!g || g.special === 'super') { c++; continue; }
-            let end = c + 1;
-            while (end < SIZE && board[r][end] && board[r][end].special !== 'super' && board[r][end].color === g.color) end++;
-            if (end - c >= 3) {
-              const cells = [];
-              for (let k = c; k < end; k++) cells.push({ r, c: k });
-              hRuns.push({ cells, dir: 'h', len: end - c, color: g.color });
-            }
-            c = end;
-          }
-        }
-
-        for (let c = 0; c < SIZE; c++) {
-          let r = 0;
-          while (r < SIZE) {
-            const g = board[r][c];
-            if (!g || g.special === 'super') { r++; continue; }
-            let end = r + 1;
-            while (end < SIZE && board[end][c] && board[end][c].special !== 'super' && board[end][c].color === g.color) end++;
-            if (end - r >= 3) {
-              const cells = [];
-              for (let k = r; k < end; k++) cells.push({ r: k, c });
-              vRuns.push({ cells, dir: 'v', len: end - r, color: g.color });
-            }
-            r = end;
-          }
-        }
-
-        return { hRuns, vRuns, all: [...hRuns, ...vRuns] };
+        const hRuns=[], vRuns=[];
+        for(let r=0;r<SIZE;r++){ let c=0; while(c<SIZE){ const g=board[r][c]; if(!g||blockGrid[r][c]||g.special==='super'){c++;continue;} let e=c+1; while(e<SIZE&&board[r][e]&&!blockGrid[r][e]&&board[r][e].special!=='super'&&board[r][e].color===g.color) e++; if(e-c>=3) hRuns.push({cells:Array.from({length:e-c},(_,k)=>({r,c:c+k})),dir:'h',len:e-c,color:g.color}); c=e; } }
+        for(let c=0;c<SIZE;c++){ let r=0; while(r<SIZE){ const g=board[r][c]; if(!g||blockGrid[r][c]||g.special==='super'){r++;continue;} let e=r+1; while(e<SIZE&&board[e][c]&&!blockGrid[e][c]&&board[e][c].special!=='super'&&board[e][c].color===g.color) e++; if(e-r>=3) vRuns.push({cells:Array.from({length:e-r},(_,k)=>({r:r+k,c})),dir:'v',len:e-r,color:g.color}); r=e; } }
+        return {hRuns,vRuns,all:[...hRuns,...vRuns]};
       }
-
-      function hasValidMove() {
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            if (board[r][c]?.special) return true;
-          }
-        }
-        const swapColors = (r1, c1, r2, c2) => {
-          const tmp = board[r1][c1];
-          board[r1][c1] = board[r2][c2];
-          board[r2][c2] = tmp;
-          const ok = findMatches().all.length > 0;
-          board[r2][c2] = board[r1][c1];
-          board[r1][c1] = tmp;
-          return ok;
-        };
-
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            if (c + 1 < SIZE && swapColors(r, c, r, c + 1)) return true;
-            if (r + 1 < SIZE && swapColors(r, c, r + 1, c)) return true;
-          }
-        }
-        return false;
+      const clearSelection=()=>{ if(selected&&board[selected.r]?.[selected.c]?.el) board[selected.r][selected.c].el.classList.remove('selected'); selected=null; };
+      async function detonateDynamite(r,c) {
+        if(busy||save.dynamite<=0) return; busy=true; dynamiteArmed=false; boardShell.classList.remove('dynamite-armed');
+        save.dynamite-=1; persistSave(); AudioFX.superBoom(); vibrate([45,30,60]); shakeBoard();
+        const set=new Set();
+        for(let rr=Math.max(0,r-1);rr<=Math.min(SIZE-1,r+1);rr++) for(let cc=Math.max(0,c-1);cc<=Math.min(SIZE-1,c+1);cc++){ if(!blockGrid[rr][cc]) set.add(`${rr},${cc}`); if(chainGrid[rr][cc]>0) chainGrid[rr][cc]=Math.max(0,chainGrid[rr][cc]-1); }
+        renderObstacles(); await clearCellSet(set); await collapseAndCascade(); await checkEndOfTurn(); busy=false;
       }
-
-      async function ensurePlayableMove() {
-        if (hasValidMove()) return;
-        shuffleToast.classList.remove('hidden');
-        await delay(550);
-
-        for (let attempt = 0; attempt < 10; attempt++) {
-          for (let r = 0; r < SIZE; r++) {
-            for (let c = 0; c < SIZE; c++) {
-              const g = board[r][c];
-              if (!g || g.special === 'super') continue;
-              g.color = randomColor();
-              refreshGemElement(g);
-            }
-          }
-          if (findMatches().all.length === 0 && hasValidMove()) break;
+      async function trySwap(r1,c1,r2,c2) {
+        if(busy||blockGrid[r1][c1]||blockGrid[r2][c2]||r2<0||r2>=SIZE||c2<0||c2>=SIZE||Math.abs(r1-r2)+Math.abs(c1-c2)!==1) return;
+        busy=true; clearSelection(); AudioFX.swap(); vibrate(12);
+        const g1=board[r1][c1], g2=board[r2][c2]; if(!g1||!g2){busy=false;return;}
+        board[r1][c1]=g2; board[r2][c2]=g1; g1.r=r2; g1.c=c2; g2.r=r1; g2.c=c1; positionGemEl(g1.el,r2,c2); positionGemEl(g2.el,r1,c1); await delay(200);
+        const md=findMatches();
+        if(g1.special!=='super'&&g2.special!=='super'&&md.all.length===0){ AudioFX.invalid(); board[r1][c1]=g1; board[r2][c2]=g2; g1.r=r1; g1.c=c1; g2.r=r2; g2.c=c2; positionGemEl(g1.el,r1,c1); positionGemEl(g2.el,r2,c2); await delay(200); busy=false; return; }
+        moves-=1; combo=0;
+        if(g1.special==='super'||g2.special==='super'){ const tc=g1.special==='super'?g2.color:g1.color, set=new Set([`${g1.r},${g1.c}`,`${g2.r},${g2.c}`]); for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(board[r][c]&&!blockGrid[r][c]&&(board[r][c].color===tc||board[r][c].special==='super')) set.add(`${r},${c}`); await clearCellSet(set); }
+        else await resolveMatches(md,{r:r2,c:c2},r1===r2?'h':'v');
+        await collapseAndCascade(); await checkEndOfTurn(); busy=false;
+      }
+      async function activateSpecialByTap(r,c) {
+        if(busy||blockGrid[r][c]||!board[r][c]?.special) return;
+        busy=true; clearSelection(); moves-=1; combo=1; updateHUD();
+        await clearCellSet(new Set([`${r},${c}`])); await collapseAndCascade(); await checkEndOfTurn(); busy=false;
+      }
+      async function resolveMatches(md,pref=null,pDir='h') {
+        combo+=1; AudioFX.match(combo); const toClear=new Set(), spawns=[], sk=new Set();
+        for(const hr of md.hRuns) for(const vr of md.vRuns) if(hr.color===vr.color){ const hit=hr.cells.find(hp=>vr.cells.some(vp=>vp.r===hp.r&&vp.c===hp.c)); if(hit&&!sk.has(`${hit.r},${hit.c}`)){sk.add(`${hit.r},${hit.c}`);spawns.push({r:hit.r,c:hit.c,color:hr.color,special:'super'});} }
+        for(const run of md.all){
+          run.cells.forEach(pt=>{toClear.add(`${pt.r},${pt.c}`);if(chainGrid[pt.r][pt.c]>0)chainGrid[pt.r][pt.c]=Math.max(0,chainGrid[pt.r][pt.c]-1);});
+          if(run.len>=5){const a=run.cells[Math.floor(run.len/2)],k=`${a.r},${a.c}`;if(!sk.has(k)){sk.add(k);spawns.push({r:a.r,c:a.c,color:run.color,special:'super'});}}
+          else if(run.len===4){const mp=pref&&run.cells.some(pt=>pt.r===pref.r&&pt.c===pref.c),a=mp?pref:run.cells[1],k=`${a.r},${a.c}`;if(!sk.has(k)){sk.add(k);spawns.push({r:a.r,c:a.c,color:run.color,special:mp?pDir:run.dir});}}
         }
-        shuffleToast.classList.add('hidden');
+        renderObstacles(); await clearCellSet(toClear,sk);
+        for(const s of spawns){ const g=board[s.r][s.c]; if(g){g.color=s.color;g.special=s.special;g.el.innerHTML=buildGemInnerHTML(g);} else board[s.r][s.c]=makeGem(s.r,s.c,s.color,s.special,s.r); }
       }
-
-      function clearSelection() {
-        if (selected && board[selected.r] && board[selected.r][selected.c]?.el) {
-          board[selected.r][selected.c].el.classList.remove('selected');
+      async function clearCellSet(cellSet,prot=new Set()) {
+        const q=Array.from(cellSet), proc=new Set(); let cleared=0, blasts=0, sumR=0, sumC=0;
+        while(q.length){
+          const k=q.shift(); if(proc.has(k)) continue; proc.add(k);
+          const [r,c]=k.split(',').map(Number); if(blockGrid[r][c]||!board[r][c]) continue;
+          const g=board[r][c];
+          if(g.special==='super') specialsTriggered+=1;
+          else if(g.special==='h'){ specialsTriggered+=1; blasts+=1; AudioFX.blaster(); spawnBeam(r,c,'h'); for(let cc=0;cc<SIZE;cc++){if(chainGrid[r][cc]>0)chainGrid[r][cc]=Math.max(0,chainGrid[r][cc]-1);q.push(`${r},${cc}`);} }
+          else if(g.special==='v'){ specialsTriggered+=1; blasts+=1; AudioFX.blaster(); spawnBeam(r,c,'v'); for(let rr=0;rr<SIZE;rr++){if(chainGrid[rr][c]>0)chainGrid[rr][c]=Math.max(0,chainGrid[rr][c]-1);q.push(`${rr},${c}`);} }
         }
-        selected = null;
-      }
-
-      function selectCell(r, c) {
-        clearSelection();
-        selected = { r, c };
-        board[r][c]?.el?.classList.add('selected');
-      }
-
-      async function trySwap(r1, c1, r2, c2) {
-        if (busy) return;
-        if (r2 < 0 || r2 >= SIZE || c2 < 0 || c2 >= SIZE) return;
-        if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
-
-        busy = true;
-        clearSelection();
-        AudioFX.swap();
-        vibrate(12);
-
-        const g1 = board[r1][c1];
-        const g2 = board[r2][c2];
-        if (!g1 || !g2) { busy = false; return; }
-
-        board[r1][c1] = g2;
-        board[r2][c2] = g1;
-        g1.r = r2; g1.c = c2;
-        g2.r = r1; g2.c = c1;
-        positionGemEl(g1.el, r2, c2);
-        positionGemEl(g2.el, r1, c1);
+        renderObstacles();
+        for(const k of proc){ if(prot.has(k)) continue; const [r,c]=k.split(',').map(Number); if(blockGrid[r][c]||!board[r][c]) continue; const g=board[r][c]; cleared++; sumR+=r; sumC+=c; if(g.special!=='super') collectedColors[g.color]=(collectedColors[g.color]||0)+1; spawnParticles(r,c,g.special==='super'?'#fff':GEM_COLORS[g.color],5); g.el.classList.add('clearing'); }
+        if(cleared>0){
+          const holoMult=1+getCityLevel('hologram')*.04, marketMult=1+getCityLevel('market')*.06;
+          const comboBonus=combo>1?getCityLevel('plaza')*20:0, towerBonus=blasts*getCityLevel('tower')*35;
+          const gained=Math.round(cleared*35*combo*holoMult*marketMult)+towerBonus+comboBonus;
+          score+=gained; spawnFloatingScore(Math.round(sumR/cleared),Math.round(sumC/cleared),`+${gained}`); updateHUD();
+        }
         await delay(200);
-
-        if (g1.special === 'super' || g2.special === 'super') {
-          moves -= 1;
-          combo = 1;
-          const targetColor = g1.special === 'super' ? g2.color : g1.color;
-          const superPos = g1.special === 'super' ? { r: g1.r, c: g1.c } : { r: g2.r, c: g2.c };
-          await triggerSuperCrystal(superPos.r, superPos.c, targetColor);
-          await collapseAndCascade();
-          await checkEndOfTurn();
-          busy = false;
-          return;
-        }
-
-        const matchData = findMatches();
-        if (matchData.all.length === 0) {
-          AudioFX.invalid();
-          vibrate([16, 20, 16]);
-          board[r1][c1] = g1;
-          board[r2][c2] = g2;
-          g1.r = r1; g1.c = c1;
-          g2.r = r2; g2.c = c2;
-          positionGemEl(g1.el, r1, c1);
-          positionGemEl(g2.el, r2, c2);
-          await delay(200);
-          busy = false;
-          return;
-        }
-
-        moves -= 1;
-        combo = 0;
-        const swapDir = r1 === r2 ? 'h' : 'v';
-        await resolveMatches(matchData, { r: r2, c: c2 }, swapDir);
-        await collapseAndCascade();
-        await checkEndOfTurn();
-        busy = false;
+        for(const k of proc){ if(prot.has(k)) continue; const [r,c]=k.split(',').map(Number); if(board[r][c]?.el) board[r][c].el.remove(); board[r][c]=null; }
       }
-
-      async function triggerSuperCrystal(sr, sc, targetColor) {
-        AudioFX.superBoom();
-        vibrate([40, 30, 60]);
-        shakeBoard();
-
-        const toClear = new Set([`${sr},${sc}`]);
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            const g = board[r][c];
-            if (g && (g.color === targetColor || g.special === 'super')) {
-              toClear.add(`${r},${c}`);
-            }
-          }
-        }
-        await clearCellSet(toClear);
-      }
-
-      async function activateSpecialByTap(r, c) {
-        if (busy) return;
-        const gem = board[r][c];
-        if (!gem || !gem.special) return;
-
-        busy = true;
-        clearSelection();
-        moves -= 1;
-        combo = 1;
-        updateHUD();
-
-        if (gem.special === 'super') {
-          await triggerSuperCrystal(r, c, gem.color);
-        } else {
-          AudioFX.blaster();
-          vibrate([25, 20, 35]);
-          shakeBoard();
-          await clearCellSet(new Set([`${r},${c}`]));
-        }
-
-        await collapseAndCascade();
-        await checkEndOfTurn();
-        busy = false;
-      }
-
-      async function resolveMatches(matchData, preferredPos = null, preferredDir = 'h') {
-        combo += 1;
-        AudioFX.match(combo);
-        if (combo >= 3) vibrate(28);
-
-        const { hRuns, vRuns, all } = matchData;
-        const toClear = new Set();
-        const spawns = [];
-        const spawnKeys = new Set();
-
-        for (const hr of hRuns) {
-          for (const vr of vRuns) {
-            if (hr.color !== vr.color) continue;
-            const hit = hr.cells.find(hp => vr.cells.some(vp => vp.r === hp.r && vp.c === hp.c));
-            if (hit) {
-              const key = `${hit.r},${hit.c}`;
-              if (!spawnKeys.has(key)) {
-                spawnKeys.add(key);
-                spawns.push({ r: hit.r, c: hit.c, color: hr.color, special: 'super' });
-              }
-            }
-          }
-        }
-
-        for (const run of all) {
-          run.cells.forEach(pt => toClear.add(`${pt.r},${pt.c}`));
-          if (run.len >= 5) {
-            const anchor = run.cells[Math.floor(run.len / 2)];
-            const key = `${anchor.r},${anchor.c}`;
-            if (!spawnKeys.has(key)) {
-              spawnKeys.add(key);
-              spawns.push({ r: anchor.r, c: anchor.c, color: run.color, special: 'super' });
-            }
-          } else if (run.len === 4) {
-            const matchPreferred = preferredPos && run.cells.some(pt => pt.r === preferredPos.r && pt.c === preferredPos.c);
-            const anchor = matchPreferred ? preferredPos : run.cells[1];
-            const key = `${anchor.r},${anchor.c}`;
-            if (!spawnKeys.has(key)) {
-              spawnKeys.add(key);
-              spawns.push({ r: anchor.r, c: anchor.c, color: run.color, special: matchPreferred ? preferredDir : run.dir });
-            }
-          }
-        }
-
-        await clearCellSet(toClear, spawnKeys);
-
-        for (const s of spawns) {
-          const gem = board[s.r][s.c];
-          if (gem) {
-            gem.color = s.color;
-            gem.special = s.special;
-            refreshGemElement(gem);
-            spawnParticles(s.r, s.c, '#ffffff', 11);
-          } else {
-            board[s.r][s.c] = makeGem(s.r, s.c, s.color, s.special, s.r);
-          }
-          vibrate(35);
-        }
-      }
-
-      /* 6. Строго по 1 очку за любой спец-кристалл (луч или супер-бомба) */
-      async function clearCellSet(cellSet, protectedKeys = new Set()) {
-        const queue = Array.from(cellSet);
-        const processed = new Set();
-        let clearedCount = 0;
-        let blastHits = 0;
-        let sumR = 0, sumC = 0;
-
-        while (queue.length > 0) {
-          const key = queue.shift();
-          if (processed.has(key)) continue;
-          processed.add(key);
-
-          const [r, c] = key.split(',').map(Number);
-          const gem = board[r][c];
-          if (!gem) continue;
-
-          if (gem.special === 'super') {
-            specialsTriggered += 1;
-          } else if (gem.special === 'h') {
-            specialsTriggered += 1;
-            blastHits += 1;
-            AudioFX.blaster();
-            shakeBoard();
-            spawnBeam(r, c, 'h');
-            for (let cc = 0; cc < SIZE; cc++) queue.push(`${r},${cc}`);
-          } else if (gem.special === 'v') {
-            specialsTriggered += 1;
-            blastHits += 1;
-            AudioFX.blaster();
-            shakeBoard();
-            spawnBeam(r, c, 'v');
-            for (let rr = 0; rr < SIZE; rr++) queue.push(`${rr},${c}`);
-          }
-        }
-
-        for (const key of processed) {
-          if (protectedKeys.has(key)) continue;
-          const [r, c] = key.split(',').map(Number);
-          const gem = board[r][c];
-          if (!gem) continue;
-          clearedCount++;
-          sumR += r;
-          sumC += c;
-          if (gem.special !== 'super') {
-            collectedColors[gem.color] = (collectedColors[gem.color] || 0) + 1;
-          }
-          spawnParticles(r, c, gem.special === 'super' ? '#ffffff' : GEM_COLORS[gem.color], 6);
-          gem.el.classList.add('clearing');
-        }
-
-        if (clearedCount > 0) {
-          const holoLvl = getCityLevel('hologram');
-          const towerLvl = getCityLevel('tower');
-          const holoMult = 1 + holoLvl * 0.04;
-          const towerBonus = blastHits * towerLvl * 30;
-          const gained = Math.round(clearedCount * 35 * combo * holoMult) + towerBonus;
-          score += gained;
-          spawnFloatingScore(
-            Math.round(sumR / clearedCount),
-            Math.round(sumC / clearedCount),
-            combo > 1 ? `+${gained} ×${combo}` : `+${gained}`,
-            combo > 1 ? '#f472b6' : '#fbbf24'
-          );
-          updateHUD();
-        }
-
-        await delay(210);
-
-        for (const key of processed) {
-          if (protectedKeys.has(key)) continue;
-          const [r, c] = key.split(',').map(Number);
-          const gem = board[r][c];
-          if (gem && gem.el) gem.el.remove();
-          board[r][c] = null;
-        }
-      }
-
       async function collapseAndCascade() {
-        while (true) {
-          for (let c = 0; c < SIZE; c++) {
-            let writeR = SIZE - 1;
-            for (let r = SIZE - 1; r >= 0; r--) {
-              if (board[r][c]) {
-                if (r !== writeR) {
-                  const gem = board[r][c];
-                  board[writeR][c] = gem;
-                  board[r][c] = null;
-                  gem.r = writeR;
-                  positionGemEl(gem.el, writeR, c);
-                }
-                writeR--;
-              }
-            }
-            let spawnOffset = 1;
-            for (let r = writeR; r >= 0; r--) {
-              board[r][c] = makeGem(r, c, randomColor(), null, -spawnOffset);
-              spawnOffset++;
-            }
+        while(true){
+          for(let c=0;c<SIZE;c++){
+            let wr=SIZE-1;
+            for(let r=SIZE-1;r>=0;r--){ if(blockGrid[r][c]){wr=r-1;continue;} if(board[r][c]){if(r!==wr){const g=board[r][c];board[wr][c]=g;board[r][c]=null;g.r=wr;positionGemEl(g.el,wr,c);}wr--;} }
+            let off=1; for(let r=wr;r>=0;r--){ if(blockGrid[r][c]) continue; board[r][c]=makeGem(r,c,randomColor(),null,-off); off++; }
           }
-
-          await delay(240);
-
-          const nextMatches = findMatches();
-          if (nextMatches.all.length === 0) break;
-          await resolveMatches(nextMatches);
+          await delay(230); const next=findMatches(); if(!next.all.length) break; await resolveMatches(next);
         }
-        combo = 0;
-        await ensurePlayableMove();
-        updateHUD();
+        combo=0; updateHUD();
       }
-
-      function showResultModal({ win, stars = 0, bonus = 0, icon, title, desc, primaryText, onPrimary }) {
-        resultIcon.textContent = icon;
-        resultTitle.textContent = title;
-        resultDesc.textContent = desc;
-        resultScore.textContent = score;
-        resultBonus.textContent = win ? `+${bonus}` : `${save.lives} ❤️`;
-        if (win) {
-          resultStars.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-          resultStars.classList.remove('hidden');
-        } else {
-          resultStars.classList.add('hidden');
-        }
-        resultPrimaryBtn.textContent = primaryText;
-        resultPrimaryBtn.onclick = onPrimary;
-        modalResult.classList.remove('hidden');
+      function showResultModal({win,stars=0,bonusText,bonusLabel,icon,title,desc,primaryText,onPrimary}) {
+        el('result-icon').textContent=icon; el('result-title').textContent=title; el('result-desc').textContent=desc;
+        el('result-score').textContent=score; el('result-bonus-label').textContent=bonusLabel; el('result-bonus').textContent=bonusText;
+        const st=el('result-stars'); if(win){st.textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);st.classList.remove('hidden');} else st.classList.add('hidden');
+        const pb=el('result-primary-btn'); pb.textContent=primaryText; pb.onclick=onPrimary; modalResult.classList.remove('hidden');
       }
-
       async function checkEndOfTurn() {
-        const dict = t();
-        if (areObjectivesMet()) {
-          AudioFX.win();
-          vibrate([30, 40, 60]);
-          const bonus = moves * 120;
-          score += bonus;
-
-          const ratio = moves / levelDef.moves;
-          const stars = ratio >= 0.3 ? 3 : ratio >= 0.14 ? 2 : 1;
-          save.stars[currentLevel] = Math.max(save.stars[currentLevel] || 0, stars);
-          if (currentLevel >= save.unlocked && currentLevel < TOTAL_LEVELS) {
-            save.unlocked = currentLevel + 1;
-          }
-          if (score > save.best) save.best = score;
-          const cityGain = Math.round(score * 0.08);
-          save.points += cityGain;
-          persistSave();
-          updateHUD();
-
-          const isFinal = currentLevel === TOTAL_LEVELS;
-          showResultModal({
-            win: true,
-            stars,
-            bonus,
-            icon: isFinal ? '🏆' : '🎉',
-            title: isFinal ? dict.allClearedTitle : dict.levelClearTitle(currentLevel),
-            desc: dict.movesBonusDesc(moves, cityGain),
-            primaryText: isFinal ? dict.playLevel1 : dict.nextLevelBtn(currentLevel + 1),
-            onPrimary: () => startLevel(isFinal ? 1 : currentLevel + 1, { skipBriefing: false })
-          });
+        const d=t();
+        if(areObjectivesMet()){
+          AudioFX.win(); const bonus=moves*120; score+=bonus;
+          const ratio=moves/levelDef.moves, stars=ratio>=.3?3:ratio>=.14?2:1;
+          save.stars[currentLevel]=Math.max(save.stars[currentLevel]||0,stars);
+          if(currentLevel>=save.unlocked&&currentLevel<TOTAL_LEVELS) save.unlocked=currentLevel+1;
+          const cityGain=Math.round(score*0.04); save.points+=cityGain; persistSave(); updateHUD();
+          const isFinal=currentLevel===TOTAL_LEVELS;
+          showResultModal({win:true,stars,bonusLabel:d.bonus,bonusText:`+${bonus}`,icon:isFinal?'🏆':'🎉',title:isFinal?d.allClearedTitle:d.levelClearTitle(currentLevel),desc:d.movesBonusDesc(cityGain),primaryText:isFinal?d.playLevel1:d.nextLevelBtn(currentLevel+1),onPrimary:()=>startLevel(isFinal?1:currentLevel+1,{skipBriefing:false})});
           return;
         }
-
-        if (moves <= 0) {
-          if (adsUsedThisLevel < MAX_ADS_PER_LEVEL) {
-            adRemainingBadge.textContent = dict.adRemaining(adsUsedThisLevel, MAX_ADS_PER_LEVEL);
-            modalAd.classList.remove('hidden');
-          } else {
-            handleLevelFail();
-          }
+        if(moves<=0){
+          if(!save.noAds&&adsUsedThisLevel<MAX_ADS_PER_LEVEL){el('ad-remaining-badge').textContent=d.adRemaining(adsUsedThisLevel,MAX_ADS_PER_LEVEL);modalAd.classList.remove('hidden');}
+          else if(save.noAds&&adsUsedThisLevel<MAX_ADS_PER_LEVEL){adsUsedThisLevel+=1;moves+=5;updateHUD();}
+          else handleLevelFail();
         }
       }
-
       function handleLevelFail() {
-        const dict = t();
-        modalAd.classList.add('hidden');
-        AudioFX.lose();
-        vibrate([80, 40, 80]);
-        const hadFullLives = save.lives >= MAX_LIVES;
-        save.lives = Math.max(0, save.lives - 1);
-        if (hadFullLives && save.lives < MAX_LIVES && !save.nextLifeAt) {
-          save.nextLifeAt = Date.now() + LIFE_REGEN_MS;
-        }
-        const partialPts = Math.round(score * 0.03);
-        save.points += partialPts;
-        persistSave();
-        updateHUD();
-
-        if (save.lives > 0) {
-          showResultModal({
-            win: false,
-            icon: '💔',
-            title: dict.outOfMovesLose,
-            desc: dict.failCityPtsDesc(save.lives, partialPts),
-            primaryText: dict.retryLevel,
-            onPrimary: () => startLevel(currentLevel, { skipBriefing: true })
-          });
-        } else {
-          showResultModal({
-            win: false,
-            icon: '💫',
-            title: dict.noLivesTitle,
-            desc: dict.noLivesDesc,
-            primaryText: dict.refillLives,
-            onPrimary: () => {
-              save.lives = MAX_LIVES;
-              save.nextLifeAt = null;
-              persistSave();
-              startLevel(currentLevel, { skipBriefing: false });
-            }
-          });
-        }
+        const d=t(); modalAd.classList.add('hidden'); AudioFX.lose();
+        const hadFull=save.lives>=save.maxLives; save.lives=Math.max(0,save.lives-1);
+        if(hadFull&&save.lives<save.maxLives&&!save.nextLifeAt) save.nextLifeAt=Date.now()+LIFE_REGEN_MS;
+        persistSave(); updateHUD();
+        if(save.lives>0) showResultModal({win:false,bonusLabel:d.lives,bonusText:`${save.lives} ❤️`,icon:'💔',title:d.outOfMovesLose,desc:d.failDesc(save.lives),primaryText:d.retryLevel,onPrimary:()=>startLevel(currentLevel,{skipBriefing:true})});
+        else showResultModal({win:false,bonusLabel:d.lives,bonusText:`0 ❤️`,icon:'💫',title:d.noLivesTitle,desc:d.noLivesDesc,primaryText:d.refillLives,onPrimary:()=>{save.lives=save.maxLives;save.nextLifeAt=null;persistSave();startLevel(currentLevel,{skipBriefing:false});}});
       }
 
-      let startX = 0, startY = 0;
-      let startCell = null;
+      let sx=0, sy=0, sc=null;
+      const getCell=(e)=>{ const r=boardEl.getBoundingClientRect(), c=Math.floor(((e.clientX-r.left)/r.width)*SIZE), row=Math.floor(((e.clientY-r.top)/r.height)*SIZE); return (row<0||row>=SIZE||c<0||c>=SIZE)?null:{r:row,c}; };
+      boardEl.addEventListener('pointerdown',(e)=>{ if(busy) return; AudioFX.init(); const cell=getCell(e); if(!cell) return; if(dynamiteArmed){detonateDynamite(cell.r,cell.c);return;} sc=cell; sx=e.clientX; sy=e.clientY; });
+      boardEl.addEventListener('pointerup',(e)=>{
+        if(busy||!sc||dynamiteArmed) return;
+        const dx=e.clientX-sx, dy=e.clientY-sy;
+        if(Math.hypot(dx,dy)>=18){ let tr=sc.r,tc=sc.c; if(Math.abs(dx)>Math.abs(dy)) tc+=dx>0?1:-1; else tr+=dy>0?1:-1; trySwap(sc.r,sc.c,tr,tc); }
+        else { const g=board[sc.r]?.[sc.c]; if(g?.special&&!selected) activateSpecialByTap(sc.r,sc.c); else if(!selected){selected=sc;g?.el?.classList.add('selected');} else if(selected.r===sc.r&&selected.c===sc.c) clearSelection(); else if(Math.abs(selected.r-sc.r)+Math.abs(selected.c-sc.c)===1) trySwap(selected.r,selected.c,sc.r,sc.c); else {clearSelection();selected=sc;g?.el?.classList.add('selected');} }
+        sc=null;
+      });
 
-      function getCellFromEvent(e) {
-        const rect = boardEl.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
-        const c = Math.floor(((pt.clientX - rect.left) / rect.width) * SIZE);
-        const r = Math.floor(((pt.clientY - rect.top) / rect.height) * SIZE);
-        if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return null;
-        return { r, c, x: pt.clientX, y: pt.clientY };
+      function applyLanguage() {
+        const d=t(); document.documentElement.lang=save.lang;
+        document.querySelectorAll('[data-i18n]').forEach(n=>{ if(typeof d[n.dataset.i18n]==='string') n.textContent=d[n.dataset.i18n]; });
+        el('ad-modal-desc').innerHTML=d.adModalDesc;
+        if(!el('btn-watch-ad').disabled) el('btn-watch-ad').textContent=d.watchAd;
+        el('btn-briefing-start').textContent=d.briefingStart;
+        el('btn-claim-daily').textContent=canClaimDaily()?d.claim:d.claimed;
+        updateSettingsUI(); updateMenuUI();
+        if(!el('screen-levels').classList.contains('hidden')) renderLevelsGrid();
+        if(!el('screen-city').classList.contains('hidden')) renderCityScreen();
+        if(!el('screen-shop').classList.contains('hidden')) renderShopScreen();
+        if(!el('screen-game').classList.contains('hidden')){ updateHUD(); if(!modalBriefing.classList.contains('hidden')) renderBriefingModal(); }
       }
 
-      boardEl.addEventListener('pointerdown', (e) => {
-        if (busy) return;
-        if (e.clientX < 12 || e.clientX > window.innerWidth - 12) return;
-        AudioFX.init();
-        const cell = getCellFromEvent(e);
-        if (!cell) return;
-        startCell = { r: cell.r, c: cell.c };
-        startX = cell.x;
-        startY = cell.y;
-      });
+      const splashEl = el('splash-screen');
+      const hideSplash = () => splashEl && splashEl.classList.add('hide');
+      if (splashEl) splashEl.addEventListener('click', hideSplash);
+      window.addEventListener('load', () => setTimeout(hideSplash, 1800));
 
-      boardEl.addEventListener('pointerup', (e) => {
-        if (busy || !startCell) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const dist = Math.hypot(dx, dy);
+      el('btn-settings-lang').addEventListener('click',()=>{ save.lang=LANG_ORDER[(LANG_ORDER.indexOf(save.lang)+1)%LANG_ORDER.length]; persistSave(); applyLanguage(); AudioFX.swap(); });
+      ['btn-ad-life-menu','btn-ad-life-levels','btn-ad-life-game'].forEach(id=>el(id).addEventListener('click',handleAdForLife));
+      el('btn-open-settings-menu').addEventListener('click',()=>showScreen('settings'));
+      el('btn-settings-back').addEventListener('click',()=>showScreen('menu'));
+      el('btn-menu-shop').addEventListener('click',()=>showScreen('shop'));
+      el('btn-shop-back').addEventListener('click',()=>showScreen('menu'));
+      el('btn-menu-play').addEventListener('click',()=>{AudioFX.init();startLevel(Math.min(TOTAL_LEVELS,save.unlocked));});
+      el('btn-menu-levels').addEventListener('click',()=>showScreen('levels'));
+      el('btn-menu-city').addEventListener('click',()=>showScreen('city'));
+      el('btn-levels-back').addEventListener('click',()=>showScreen('menu'));
+      el('btn-city-back').addEventListener('click',()=>showScreen('menu'));
+      el('btn-game-menu').addEventListener('click',()=>showScreen('levels'));
+      el('btn-game-restart').addEventListener('click',()=>startLevel(currentLevel,{skipBriefing:true}));
+      el('result-menu-btn').addEventListener('click',()=>showScreen('levels'));
+      el('btn-briefing-start').addEventListener('click',()=>{AudioFX.init();modalBriefing.classList.add('hidden');busy=false;});
+      el('btn-toggle-sound').addEventListener('click',()=>{save.muted=!save.muted;persistSave();updateSettingsUI();});
+      el('btn-toggle-vibe').addEventListener('click',()=>{save.vibe=!save.vibe;persistSave();updateSettingsUI();});
+      el('btn-buy-noads').addEventListener('click',()=>{save.noAds=true;persistSave();AudioFX.win();renderShopScreen();});
+      el('btn-buy-maxlives').addEventListener('click',()=>{save.maxLives=EXPANDED_MAX_LIVES;save.lives=EXPANDED_MAX_LIVES;save.nextLifeAt=null;persistSave();AudioFX.win();renderShopScreen();updateMenuUI();});
+      el('btn-buy-dynamite').addEventListener('click',()=>{save.dynamite+=3;persistSave();AudioFX.win();renderShopScreen();updateMenuUI();});
+      el('btn-daily-menu').addEventListener('click',()=>{ const d=t(); el('daily-desc').textContent=d.dailyDesc(Math.max(1,save.dailyStreak||1)); const b=el('btn-claim-daily'); b.disabled=!canClaimDaily(); b.textContent=canClaimDaily()?d.claim:d.claimed; modalDaily.classList.remove('hidden'); });
+      el('btn-close-daily').addEventListener('click',()=>modalDaily.classList.add('hidden'));
+      el('btn-claim-daily').addEventListener('click',()=>{ if(!canClaimDaily()) return; save.lastDailyDay=getTodayKey(); save.dailyStreak=(save.dailyStreak||0)+1; save.dynamite+=1; save.points+=80; persistSave(); AudioFX.win(); modalDaily.classList.add('hidden'); updateMenuUI(); });
+      el('btn-use-dynamite').addEventListener('click',()=>{ if(busy||save.dynamite<=0) return; dynamiteArmed=!dynamiteArmed; boardShell.classList.toggle('dynamite-armed',dynamiteArmed); });
+      el('btn-watch-ad').addEventListener('click',()=>{ const b=el('btn-watch-ad'); if(save.noAds){adsUsedThisLevel+=1;moves+=5;modalAd.classList.add('hidden');updateHUD();return;} let rem=3; b.disabled=true; b.textContent=t().watchingAd(rem); const tm=setInterval(()=>{rem--; if(rem>0)b.textContent=t().watchingAd(rem); else{clearInterval(tm);b.disabled=false;b.textContent=t().watchAd;adsUsedThisLevel+=1;moves+=5;modalAd.classList.add('hidden');updateHUD();}},1000); });
+      el('btn-ad-giveup').addEventListener('click',handleLevelFail);
 
-        if (dist >= 18) {
-          let tr = startCell.r;
-          let tc = startCell.c;
-          if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
-          else tr += dy > 0 ? 1 : -1;
-          trySwap(startCell.r, startCell.c, tr, tc);
-        } else {
-          const tappedGem = board[startCell.r][startCell.c];
-          if (tappedGem && tappedGem.special && !selected) {
-            activateSpecialByTap(startCell.r, startCell.c);
-          } else if (!selected) {
-            selectCell(startCell.r, startCell.c);
-          } else if (selected.r === startCell.r && selected.c === startCell.c) {
-            clearSelection();
-          } else if (Math.abs(selected.r - startCell.r) + Math.abs(selected.c - startCell.c) === 1) {
-            trySwap(selected.r, selected.c, startCell.r, startCell.c);
-          } else if (tappedGem && tappedGem.special) {
-            activateSpecialByTap(startCell.r, startCell.c);
-          } else {
-            selectCell(startCell.r, startCell.c);
-          }
-        }
-        startCell = null;
-      });
-
-      btnLangMenu.addEventListener('click', cycleLanguage);
-      btnLangLevels.addEventListener('click', cycleLanguage);
-      btnLangCity.addEventListener('click', cycleLanguage);
-      btnLangGame.addEventListener('click', cycleLanguage);
-
-      btnBriefingStart.addEventListener('click', () => {
-        AudioFX.init();
-        modalBriefing.classList.add('hidden');
-        busy = false;
-      });
-
-      btnMenuPlay.addEventListener('click', () => {
-        AudioFX.init();
-        startLevel(Math.min(TOTAL_LEVELS, save.unlocked));
-      });
-      btnMenuLevels.addEventListener('click', () => showScreen('levels'));
-      btnMenuCity.addEventListener('click', () => showScreen('city'));
-      btnLevelsBack.addEventListener('click', () => showScreen('menu'));
-      btnCityBack.addEventListener('click', () => showScreen('menu'));
-      btnGameMenu.addEventListener('click', () => showScreen('levels'));
-      btnGameRestart.addEventListener('click', () => startLevel(currentLevel, { skipBriefing: true }));
-      resultMenuBtn.addEventListener('click', () => showScreen('levels'));
-
-      function toggleSound() {
-        save.muted = !save.muted;
-        persistSave();
-        updateSettingsUI();
-        if (!save.muted) AudioFX.swap();
-      }
-      btnToggleSound.addEventListener('click', toggleSound);
-      btnGameSound.addEventListener('click', toggleSound);
-
-      btnToggleVibe.addEventListener('click', () => {
-        save.vibe = !save.vibe;
-        persistSave();
-        updateSettingsUI();
-        if (save.vibe) vibrate(20);
-      });
-
-      btnWatchAd.addEventListener('click', () => {
-        if (adsUsedThisLevel >= MAX_ADS_PER_LEVEL) {
-          handleLevelFail();
-          return;
-        }
-        btnAdGiveUp.disabled = true;
-        onRewardedAdRequested(btnWatchAd, () => {
-          adsUsedThisLevel += 1;
-          moves += 5;
-          btnAdGiveUp.disabled = false;
-          modalAd.classList.add('hidden');
-          updateHUD();
-          spawnFloatingScore(3, 3, t().extraMovesFloat, '#34d399');
-          AudioFX.win();
-        });
-      });
-
-      btnAdGiveUp.addEventListener('click', () => handleLevelFail());
-
-      setInterval(() => {
-        const changed = syncLivesRegen();
-        updateLifeTimersUI();
-        if (changed) {
-          if (!screenMenu.classList.contains('hidden')) updateMenuUI();
-          if (!screenGame.classList.contains('hidden')) updateHUD();
-        }
-      }, 1000);
-
-      loadSave();
-      syncLivesRegen();
-      applyLanguage();
-      showScreen('menu');
+      setInterval(()=>{ const ch=syncLivesRegen(); el('menu-life-timer').textContent=formatRegenTimer(); el('ui-life-timer').textContent=formatRegenTimer(); updateAdLifeButtons(); if(ch){updateMenuUI();updateHUD();} },1000);
+      loadSave(); syncLivesRegen(); applyLanguage(); showScreen('menu');
     })();
   </script>
 </body>
